@@ -130,3 +130,15 @@ func TestColumns(t *testing.T) {
 		}
 	}
 }
+
+func TestTheme(t *testing.T) {
+	for _, theme := range []string{ThemeBeacon, ThemeHavocPro} {
+		sc, err := Parse("theme = \"" + theme + "\"\n" + minimal)
+		if err != nil || sc.Theme != theme {
+			t.Fatalf("theme %s: %v, %v", theme, sc, err)
+		}
+	}
+	if _, err := Parse("theme = \"havok\"\n" + minimal); err == nil {
+		t.Fatal("accepted unknown theme")
+	}
+}

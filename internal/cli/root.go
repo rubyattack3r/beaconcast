@@ -66,6 +66,7 @@ func (flags *layoutFlags) register(command *cobra.Command) {
 }
 
 func registerOverrides(command *cobra.Command, overrides *beaconcast.Overrides) {
+	command.Flags().StringVar(&overrides.Theme, "theme", "", "console theme, beacon or havoc-pro, overriding the scene's theme")
 	command.Flags().StringVar(&overrides.Mode, "mode", "", "color mode, dark or light, overriding the scene's mode")
 }
 

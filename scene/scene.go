@@ -7,6 +7,7 @@ package scene
 import (
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -41,6 +42,12 @@ var DefaultColumns = []string{"external", "internal", "listener", "user", "compu
 // MaxColumns bounds the session table.
 const MaxColumns = 20
 
+// Console themes.
+const (
+	ThemeBeacon   = "beacon"
+	ThemeHavocPro = "havoc-pro"
+)
+
 // Color modes.
 const (
 	ModeDark  = "dark"
@@ -53,6 +60,7 @@ var kinds = map[string]bool{
 
 // Scene is a parsed scene file.
 type Scene struct {
+	Theme    string    `toml:"theme"`
 	Mode     string    `toml:"mode"`
 	Title    string    `toml:"title"`
 	Height   float64   `toml:"height"` // maximum window height in pixels; content scrolls beyond it
@@ -98,8 +106,16 @@ type Session struct {
 	// Columns lists the session table columns in order. Known columns show
 	// the fields above; others show their Extra value; "last" counts up
 	// from each check-in.
-	Columns []string          `toml:"columns"`
-	Extra   map[string]string `toml:"extra"`
+	Columns        []string          `toml:"columns"`
+	Extra          map[string]string `toml:"extra"`
+	defaultColumns bool
+}
+
+// UsesDefaultColumns distinguishes omitted columns from an explicit list,
+// even if that list matches the Beacon defaults. A theme override can then
+// choose its own layout without replacing the author's column order.
+func (s Session) UsesDefaultColumns() bool {
+	return len(s.Columns) == 0 || (s.defaultColumns && slices.Equal(s.Columns, DefaultColumns))
 }
 
 // Command is one typed command and the events it produces.
@@ -122,6 +138,15 @@ func (e Event) Lines() []string {
 		return nil
 	}
 	return strings.Split(strings.TrimRight(e.Text, "\n"), "\n")
+}
+
+// ValidateTheme accepts the default or a supported console theme.
+func ValidateTheme(theme string) error {
+	switch theme {
+	case "", ThemeBeacon, ThemeHavocPro:
+		return nil
+	}
+	return fmt.Errorf("theme must be %q or %q, got %q", ThemeBeacon, ThemeHavocPro, theme)
 }
 
 // ValidateMode reports whether mode is empty, dark, or light.
@@ -178,6 +203,9 @@ func Parse(text string) (*Scene, error) {
 }
 
 func (sc *Scene) fillDefaults() {
+	if sc.Theme == "" {
+		sc.Theme = ThemeBeacon
+	}
 	if sc.Mode == "" {
 		sc.Mode = ModeDark
 	}
@@ -214,6 +242,7 @@ func (sc *Scene) fillDefaults() {
 		s.PID = 4120
 	}
 	if len(s.Columns) == 0 {
+		s.defaultColumns = true
 		s.Columns = append([]string(nil), DefaultColumns...)
 	}
 }
@@ -239,6 +268,9 @@ func (sc *Scene) validate() error {
 	}
 	if sc.Timing.Speed < 0.1 || sc.Timing.Speed > 10 {
 		return fmt.Errorf("timing.speed must be between 0.1 and 10")
+	}
+	if err := ValidateTheme(sc.Theme); err != nil {
+		return err
 	}
 	if err := ValidateMode(sc.Mode); err != nil {
 		return err

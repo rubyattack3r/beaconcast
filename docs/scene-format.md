@@ -8,6 +8,7 @@ by the limits below.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `theme` | `beacon` | [Console theme](console.md#themes), `beacon` or `havoc-pro`. Override with `--theme` |
 | `mode` | `dark` | Color mode, `dark` or `light`; `--mode` overrides it |
 | `title` | none | Text in the window's title bar |
 | `height` | `640` | Maximum window height in pixels (300–4096); the console scrolls when output exceeds it |
@@ -38,10 +39,8 @@ All values are seconds. An explicit `0` is honored.
 | `pid` | `4120` | PID column, Beacon tab, and status bar |
 | `arch` | `x64` | Arch column and status bar |
 | `note` | empty | Note column |
-| `columns` | all of the above and `last` | Session table columns in order |
-| `extra` | none | Values for columns not listed above, such as `{ sleep = "60s" }` |
-
-See [the console](console.md#session-table) for how columns are drawn.
+| `columns` | [theme defaults](console.md#session-table) | Session table columns in order |
+| `extra` | none | Custom column values and optional Havoc Pro session details |
 
 ## `[[command]]`
 

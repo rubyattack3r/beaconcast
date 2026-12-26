@@ -12,19 +12,25 @@ import (
 	"github.com/rubyattack3r/beaconcast/scene"
 )
 
-// Overrides replace scene settings, as the CLI's --mode does. Empty fields
-// keep the scene's own values.
+// Overrides replace the scene mode and theme. Empty fields keep the scene settings.
 type Overrides struct {
-	Mode string
+	Mode  string
+	Theme string
 }
 
 // Apply validates and writes the non-empty overrides into a scene.
 func (o Overrides) Apply(sc *scene.Scene) error {
+	if err := scene.ValidateTheme(o.Theme); err != nil {
+		return err
+	}
+	if err := scene.ValidateMode(o.Mode); err != nil {
+		return err
+	}
 	if o.Mode != "" {
-		if err := scene.ValidateMode(o.Mode); err != nil {
-			return err
-		}
 		sc.Mode = o.Mode
+	}
+	if o.Theme != "" {
+		sc.Theme = o.Theme
 	}
 	return nil
 }

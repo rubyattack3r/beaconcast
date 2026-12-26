@@ -35,9 +35,12 @@ check: fmt-check vet lint licenses-check test build
 
 # Regenerate the example renders in examples/.
 examples: build
-	for mode in dark light; do \
-		bin/beaconcast render --mode $$mode \
-			--svg examples/situational-awareness-$$mode.svg \
-			--gif examples/situational-awareness-$$mode.gif \
-			examples/situational-awareness.toml; \
+	set -e; for theme in beacon havoc-pro; do \
+		for mode in dark light; do \
+			base=examples/situational-awareness; \
+			if [ "$$theme" != beacon ]; then base=$$base-$$theme; fi; \
+			bin/beaconcast render --theme $$theme --mode $$mode \
+				--svg $$base-$$mode.svg --gif $$base-$$mode.gif \
+				examples/situational-awareness.toml; \
+		done; \
 	done

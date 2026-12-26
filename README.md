@@ -1,20 +1,34 @@
 # Beaconcast
 
-Beaconcast turns a short TOML script into an animated Cobalt Strike Beacon
-console for your README, release notes, or slides. You describe the commands
-an operator types and what Beacon returns; Beaconcast renders the client's
-session table, Beacon tab, console, status bar, and input line as an animated
-SVG and a GIF, with commands typed out and output arriving on check-in.
+Beaconcast turns a TOML script into an animated console demo in the style of
+Cobalt Strike Beacon or Havoc Pro. Script the commands and responses, then
+render an animated SVG and a looping GIF offline for your README, release
+notes, or slides.
+
+## Console themes
+
+Both previews use the [same scene](examples/situational-awareness.toml) and
+follow your GitHub color scheme. The scene uses sample output from TrustedSec's
+[Situational Awareness BOFs](https://github.com/trustedsec/CS-Situational-Awareness-BOF)
+on a fictional host.
+
+### Beacon (default)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="examples/situational-awareness-light.svg">
-  <img alt="Situational Awareness BOFs in an animated Beacon console" src="examples/situational-awareness-dark.svg">
+  <img alt="Beacon console with an Event Log tab and a beacon prompt" src="examples/situational-awareness-dark.svg">
 </picture>
 
-This example runs `uptime`, `ipconfig`, and `arp` from TrustedSec's
-[Situational Awareness BOFs](https://github.com/trustedsec/CS-Situational-Awareness-BOF),
-using their real task messages and output formats on a made-up host. It
-switches between dark and light with your GitHub color scheme.
+[Dark](examples/situational-awareness-dark.svg) · [Light](examples/situational-awareness-light.svg)
+
+### Havoc Pro
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="examples/situational-awareness-havoc-pro-light.svg">
+  <img alt="Havoc Pro console with a centered session table and timestamped output" src="examples/situational-awareness-havoc-pro-dark.svg">
+</picture>
+
+[Dark](examples/situational-awareness-havoc-pro-dark.svg) · [Light](examples/situational-awareness-havoc-pro-light.svg)
 
 ## Install
 
@@ -93,7 +107,12 @@ the window height before the console scrolls, and the typing speed; see
 | `beaconcast frame SCENE.toml` | Write one still frame as PNG or SVG, with `--at SECONDS` and `-o PATH` |
 | `beaconcast scene validate SCENE.toml` | Check a scene without rendering it and print its length and size |
 
-`--mode light` renders the light mode with any of them.
+All three commands accept [`--theme` and `--mode`](docs/console.md#themes).
+Here’s how to render the quick-start scene in the light Havoc Pro theme.
+
+```bash
+beaconcast render --theme havoc-pro --mode light --svg demo-havoc-light.svg --gif demo-havoc-light.gif demo.toml
+```
 
 ## Go library
 

@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="632" viewBox="0 0 1000 632" font-family="BeaconcastMono, 'JetBrains Mono', monospace">
+<style>/* Font: subset of JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1. */@font-face{font-family:BeaconcastMono;font-weight:400;src:url(data:font/woff;base64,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) format('woff')}@keyframes blink{0%{opacity:1}50%{opacity:0}}.blink{animation:blink 1s step-end infinite}@keyframes k0{0%{opacity:1}6.757%{opacity:0}100%{opacity:0}}.k0{opacity:0;animation:k0 14.8s step-end infinite}@keyframes k1{0%{opacity:0}11.824%{opacity:1}32.095%{opacity:0}100%{opacity:0}}.k1{opacity:0;animation:k1 14.8s step-end infinite}@keyframes k2{0%{opacity:0}37.838%{opacity:1}58.108%{opacity:0}100%{opacity:0}}.k2{opacity:0;animation:k2 14.8s step-end infinite}@keyframes k3{0%{opacity:0}62.162%{opacity:1}100%{opacity:1}}.k3{opacity:0;animation:k3 14.8s step-end infinite}@keyframes k4{0%{opacity:0}6.757%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k4{opacity:0;animation:k4 14.8s step-end infinite}@keyframes k5{0%{opacity:0}6.757%{opacity:1}7.095%{opacity:0}100%{opacity:0}}.k5{opacity:0;animation:k5 14.8s step-end infinite}@keyframes k6{0%{opacity:0}7.095%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k6{opacity:0;animation:k6 14.8s step-end infinite}@keyframes k7{0%{opacity:0}7.095%{opacity:1}7.432%{opacity:0}100%{opacity:0}}.k7{opacity:0;animation:k7 14.8s step-end infinite}@keyframes k8{0%{opacity:0}7.432%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k8{opacity:0;animation:k8 14.8s step-end infinite}@keyframes k9{0%{opacity:0}7.432%{opacity:1}7.77%{opacity:0}100%{opacity:0}}.k9{opacity:0;animation:k9 14.8s step-end infinite}@keyframes k10{0%{opacity:0}7.77%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k10{opacity:0;animation:k10 14.8s step-end infinite}@keyframes k11{0%{opacity:0}7.77%{opacity:1}8.108%{opacity:0}100%{opacity:0}}.k11{opacity:0;animation:k11 14.8s step-end infinite}@keyframes k12{0%{opacity:0}8.108%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k12{opacity:0;animation:k12 14.8s step-end infinite}@keyframes k13{0%{opacity:0}8.108%{opacity:1}8.446%{opacity:0}100%{opacity:0}}.k13{opacity:0;animation:k13 14.8s step-end infinite}@keyframes k14{0%{opacity:0}8.446%{opacity:1}11.824%{opacity:0}100%{opacity:0}}.k14{opacity:0;animation:k14 14.8s step-end infinite}@keyframes k15{0%{opacity:0}32.095%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k15{opacity:0;animation:k15 14.8s step-end infinite}@keyframes k16{0%{opacity:0}32.095%{opacity:1}32.432%{opacity:0}100%{opacity:0}}.k16{opacity:0;animation:k16 14.8s step-end infinite}@keyframes k17{0%{opacity:0}32.432%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k17{opacity:0;animation:k17 14.8s step-end infinite}@keyframes k18{0%{opacity:0}32.432%{opacity:1}32.77%{opacity:0}100%{opacity:0}}.k18{opacity:0;animation:k18 14.8s step-end infinite}@keyframes k19{0%{opacity:0}32.77%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k19{opacity:0;animation:k19 14.8s step-end infinite}@keyframes k20{0%{opacity:0}32.77%{opacity:1}33.108%{opacity:0}100%{opacity:0}}.k20{opacity:0;animation:k20 14.8s step-end infinite}@keyframes k21{0%{opacity:0}33.108%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k21{opacity:0;animation:k21 14.8s step-end infinite}@keyframes k22{0%{opacity:0}33.108%{opacity:1}33.446%{opacity:0}100%{opacity:0}}.k22{opacity:0;animation:k22 14.8s step-end infinite}@keyframes k23{0%{opacity:0}33.446%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k23{opacity:0;animation:k23 14.8s step-end infinite}@keyframes k24{0%{opacity:0}33.446%{opacity:1}33.784%{opacity:0}100%{opacity:0}}.k24{opacity:0;animation:k24 14.8s step-end infinite}@keyframes k25{0%{opacity:0}33.784%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k25{opacity:0;animation:k25 14.8s step-end infinite}@keyframes k26{0%{opacity:0}33.784%{opacity:1}34.122%{opacity:0}100%{opacity:0}}.k26{opacity:0;animation:k26 14.8s step-end infinite}@keyframes k27{0%{opacity:0}34.122%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k27{opacity:0;animation:k27 14.8s step-end infinite}@keyframes k28{0%{opacity:0}34.122%{opacity:1}34.459%{opacity:0}100%{opacity:0}}.k28{opacity:0;animation:k28 14.8s step-end infinite}@keyframes k29{0%{opacity:0}34.459%{opacity:1}37.838%{opacity:0}100%{opacity:0}}.k29{opacity:0;animation:k29 14.8s step-end infinite}@keyframes k30{0%{opacity:0}58.108%{opacity:1}62.162%{opacity:0}100%{opacity:0}}.k30{opacity:0;animation:k30 14.8s step-end infinite}@keyframes k31{0%{opacity:0}58.108%{opacity:1}58.446%{opacity:0}100%{opacity:0}}.k31{opacity:0;animation:k31 14.8s step-end infinite}@keyframes k32{0%{opacity:0}58.446%{opacity:1}62.162%{opacity:0}100%{opacity:0}}.k32{opacity:0;animation:k32 14.8s step-end infinite}@keyframes k33{0%{opacity:0}58.446%{opacity:1}58.784%{opacity:0}100%{opacity:0}}.k33{opacity:0;animation:k33 14.8s step-end infinite}@keyframes k34{0%{opacity:0}58.784%{opacity:1}62.162%{opacity:0}100%{opacity:0}}.k34{opacity:0;animation:k34 14.8s step-end infinite}@keyframes k35{0%{opacity:0}11.824%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k35{opacity:0;animation:k35 14.8s step-end infinite}@keyframes k36{0%{opacity:0}12.838%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k36{opacity:0;animation:k36 14.8s step-end infinite}@keyframes k37{0%{opacity:0}17.905%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k37{opacity:0;animation:k37 14.8s step-end infinite}@keyframes k38{0%{opacity:0}22.635%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k38{opacity:0;animation:k38 14.8s step-end infinite}@keyframes k39{0%{opacity:0}37.838%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k39{opacity:0;animation:k39 14.8s step-end infinite}@keyframes k40{0%{opacity:0}38.851%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k40{opacity:0;animation:k40 14.8s step-end infinite}@keyframes k41{0%{opacity:0}43.919%{opacity:1}48.649%{opacity:0}100%{opacity:0}}.k41{opacity:0;animation:k41 14.8s step-end infinite}@keyframes k42{0%{opacity:0}48.649%{opacity:1}62.162%{opacity:0}100%{opacity:0}}.k42{opacity:0;animation:k42 14.8s step-end infinite}@keyframes k43{0%{opacity:0}62.162%{opacity:1}63.176%{opacity:0}100%{opacity:0}}.k43{opacity:0;animation:k43 14.8s step-end infinite}@keyframes k44{0%{opacity:0}63.176%{opacity:1}68.243%{opacity:0}100%{opacity:0}}.k44{opacity:0;animation:k44 14.8s step-end infinite}@keyframes k45{0%{opacity:0}68.243%{opacity:1}72.973%{opacity:0}100%{opacity:0}}.k45{opacity:0;animation:k45 14.8s step-end infinite}@keyframes k46{0%{opacity:0}72.973%{opacity:1}100%{opacity:1}}.k46{opacity:0;animation:k46 14.8s step-end infinite}@keyframes k47{0%{opacity:0}6.757%{opacity:1}13.514%{opacity:0}100%{opacity:0}}.k47{opacity:0;animation:k47 14.8s step-end infinite}@keyframes k48{0%{opacity:0}13.514%{opacity:1}17.905%{opacity:0}100%{opacity:0}}.k48{opacity:0;animation:k48 14.8s step-end infinite}@keyframes k49{0%{opacity:0}17.905%{opacity:1}22.635%{opacity:0}100%{opacity:0}}.k49{opacity:0;animation:k49 14.8s step-end infinite}@keyframes k50{0%{opacity:0}22.635%{opacity:1}29.392%{opacity:0}100%{opacity:0}}.k50{opacity:0;animation:k50 14.8s step-end infinite}@keyframes k51{0%{opacity:0}29.392%{opacity:1}36.149%{opacity:0}100%{opacity:0}}.k51{opacity:0;animation:k51 14.8s step-end infinite}@keyframes k52{0%{opacity:0}36.149%{opacity:1}42.905%{opacity:0}100%{opacity:0}}.k52{opacity:0;animation:k52 14.8s step-end infinite}@keyframes k53{0%{opacity:0}42.905%{opacity:1}43.919%{opacity:0}100%{opacity:0}}.k53{opacity:0;animation:k53 14.8s step-end infinite}@keyframes k54{0%{opacity:0}48.649%{opacity:1}55.405%{opacity:0}100%{opacity:0}}.k54{opacity:0;animation:k54 14.8s step-end infinite}@keyframes k55{0%{opacity:0}55.405%{opacity:1}62.162%{opacity:0}100%{opacity:0}}.k55{opacity:0;animation:k55 14.8s step-end infinite}@keyframes k56{0%{opacity:0}62.162%{opacity:1}68.243%{opacity:0}100%{opacity:0}}.k56{opacity:0;animation:k56 14.8s step-end infinite}@keyframes k57{0%{opacity:0}72.973%{opacity:1}79.73%{opacity:0}100%{opacity:0}}.k57{opacity:0;animation:k57 14.8s step-end infinite}@keyframes k58{0%{opacity:0}79.73%{opacity:1}86.486%{opacity:0}100%{opacity:0}}.k58{opacity:0;animation:k58 14.8s step-end infinite}@keyframes k59{0%{opacity:0}86.486%{opacity:1}93.243%{opacity:0}100%{opacity:0}}.k59{opacity:0;animation:k59 14.8s step-end infinite}@keyframes k60{0%{opacity:0}93.243%{opacity:1}100%{opacity:1}}.k60{opacity:0;animation:k60 14.8s step-end infinite}</style>
+<rect x="0" y="0" width="1000" height="632" rx="10" fill="#edf1f6"/>
+<rect x="8" y="6" width="100" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="17" y="22" font-size="13"><tspan fill="#3c4c60">Targets: 1</tspan></text>
+<rect x="114" y="6" width="110" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="123" y="22" font-size="13"><tspan fill="#3c4c60">Sessions: 1</tspan></text>
+<rect x="230" y="6" width="92" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="239" y="22" font-size="13"><tspan fill="#3c4c60">Pivots: 0</tspan></text>
+<rect x="328" y="6" width="108" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="337" y="22" font-size="13"><tspan fill="#3c4c60">Elevated: 0</tspan></text>
+<rect x="448" y="6" width="458" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="457" y="22" font-size="13"><tspan fill="#516074">(Search for Agents by Username, Hostname, Metadata, ...)</tspan></text>
+<rect x="912" y="6" width="80" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="921" y="22" font-size="13"><tspan fill="#3c4c60">Actions</tspan></text>
+<rect x="8" y="34" width="116" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="17" y="50" font-size="13"><tspan fill="#516074">Targets View</tspan></text>
+<rect x="126" y="34" width="124" height="22" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="135" y="50" font-size="13"><tspan fill="#516074">Session Graph</tspan></text>
+<rect x="252" y="34" width="124" height="22" fill="#e3f0ff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="261" y="50" font-size="13"><tspan fill="#164a74">Session Table</tspan></text>
+<rect x="252" y="54" width="124" height="2" fill="#1663ac"/>
+<rect x="0" y="60" width="1000" height="160" fill="#ffffff"/>
+<rect x="0" y="60" width="1000" height="24" fill="#e2e8f0"/>
+<rect x="0" y="84" width="1000" height="24" fill="#cde5ff"/>
+<rect x="8" y="91" width="12" height="9" rx="1" fill="none" stroke="#1663ac" stroke-width="1.5"/>
+<rect x="0" y="84" width="4" height="24" fill="#1663ac"/>
+<rect x="4" y="84" width="996" height="1" fill="#b9c6d6"/>
+<rect x="11" y="102" width="6" height="1" fill="#1663ac"/>
+<rect x="0" y="108" width="1000" height="1" fill="#b9c6d6"/>
+<rect x="24" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="76.1" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Listener</tspan></text>
+<text x="76.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">https</tspan></text>
+<rect x="128.2" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="177.1" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">User</tspan></text>
+<text x="177.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">alice</tspan></text>
+<rect x="226" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="274.9" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Host</tspan></text>
+<text x="274.9" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">WKS01</tspan></text>
+<rect x="323.8" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="387.6" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Domain</tspan></text>
+<text x="387.6" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">contoso.lab</tspan></text>
+<rect x="451.4" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="519.1" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Process</tspan></text>
+<text x="519.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">rundll32.exe</tspan></text>
+<rect x="586.8" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="635.7" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Pid</tspan></text>
+<text x="635.7" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">4120</tspan></text>
+<rect x="684.6" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="733.5" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Arch</tspan></text>
+<text x="733.5" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">x64</tspan></text>
+<rect x="782.4" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="842.3" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">System</tspan></text>
+<text x="842.3" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">Windows 10</tspan></text>
+<rect x="902.2" y="60" width="1" height="24" fill="#b9c6d6"/>
+<text x="951.1" y="76" font-size="13" text-anchor="middle"><tspan fill="#3c4c60">Last</tspan></text>
+<rect x="0" y="220" width="1000" height="6" fill="#b9c6d6"/>
+<rect x="0" y="226" width="1000" height="30" fill="#e2e8f0"/>
+<rect x="0" y="221" width="1000" height="5" fill="#e2e8f0"/>
+<rect x="491" y="222" width="18" height="2" fill="#516074"/>
+<path d="M12 230H394.6A4 4 0 0 1 398.6 234V256H8V234A4 4 0 0 1 12 230Z" fill="#24252b"/>
+<text x="20" y="246" font-size="13"><tspan fill="#ececf1">&gt;_  [KN-00000001-00000002] alice\contoso.lab  X</tspan></text>
+<rect x="0" y="256" width="1000" height="320" fill="#24252b"/>
+<rect x="0" y="576" width="1000" height="24" fill="#e2e8f0"/>
+<text x="6" y="593" font-size="13"><tspan fill="#1e3046">[WKS01 (contoso.lab)] - rundll32.exe : 4120 (x64) | alice</tspan></text>
+<rect x="6" y="602" width="988" height="26" rx="2" fill="#ffffff" stroke="#b9c6d6" stroke-width="1"/>
+<text x="16" y="621" font-size="14"><tspan fill="#516074">&gt;&gt;&gt; </tspan></text>
+<g class="k0"><text x="49.6" y="621" font-size="14"><tspan fill="#516074">Enter Command...</tspan></text></g>
+<g class="k1"><text x="49.6" y="621" font-size="14"><tspan fill="#516074">Enter Command...</tspan></text></g>
+<g class="k2"><text x="49.6" y="621" font-size="14"><tspan fill="#516074">Enter Command...</tspan></text></g>
+<g class="k3"><text x="49.6" y="621" font-size="14"><tspan fill="#516074">Enter Command...</tspan></text></g>
+<g class="k4"><text x="49.6" y="621" font-size="14"><tspan fill="#142c48">u</tspan></text></g>
+<g class="k5"><rect x="58" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k6"><text x="58" y="621" font-size="14"><tspan fill="#142c48">p</tspan></text></g>
+<g class="k7"><rect x="66.4" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k8"><text x="66.4" y="621" font-size="14"><tspan fill="#142c48">t</tspan></text></g>
+<g class="k9"><rect x="74.8" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k10"><text x="74.8" y="621" font-size="14"><tspan fill="#142c48">i</tspan></text></g>
+<g class="k11"><rect x="83.2" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k12"><text x="83.2" y="621" font-size="14"><tspan fill="#142c48">m</tspan></text></g>
+<g class="k13"><rect x="91.6" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k14"><text x="91.6" y="621" font-size="14"><tspan fill="#142c48">e</tspan></text></g>
+<g class="k14"><rect x="100" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k15"><text x="49.6" y="621" font-size="14"><tspan fill="#142c48">i</tspan></text></g>
+<g class="k16"><rect x="58" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k17"><text x="58" y="621" font-size="14"><tspan fill="#142c48">p</tspan></text></g>
+<g class="k18"><rect x="66.4" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k19"><text x="66.4" y="621" font-size="14"><tspan fill="#142c48">c</tspan></text></g>
+<g class="k20"><rect x="74.8" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k21"><text x="74.8" y="621" font-size="14"><tspan fill="#142c48">o</tspan></text></g>
+<g class="k22"><rect x="83.2" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k23"><text x="83.2" y="621" font-size="14"><tspan fill="#142c48">n</tspan></text></g>
+<g class="k24"><rect x="91.6" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k25"><text x="91.6" y="621" font-size="14"><tspan fill="#142c48">f</tspan></text></g>
+<g class="k26"><rect x="100" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k27"><text x="100" y="621" font-size="14"><tspan fill="#142c48">i</tspan></text></g>
+<g class="k28"><rect x="108.4" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k29"><text x="108.4" y="621" font-size="14"><tspan fill="#142c48">g</tspan></text></g>
+<g class="k29"><rect x="116.8" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k30"><text x="49.6" y="621" font-size="14"><tspan fill="#142c48">a</tspan></text></g>
+<g class="k31"><rect x="58" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k32"><text x="58" y="621" font-size="14"><tspan fill="#142c48">r</tspan></text></g>
+<g class="k33"><rect x="66.4" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k34"><text x="66.4" y="621" font-size="14"><tspan fill="#142c48">p</tspan></text></g>
+<g class="k34"><rect x="74.8" y="608" width="8.4" height="16" fill="#1663ac"/></g>
+<g class="k35"><text x="16" y="281" font-size="14"><tspan fill="#9298ac">00:00:01 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">uptime</tspan></text></g>
+<g class="k36"><text x="16" y="301" font-size="14"><tspan fill="#9298ac">00:00:01 </tspan><tspan fill="#61cce6">[*] </tspan><tspan fill="#ececf1">Tasked beacon to run uptime BOF (T1082)</tspan></text></g>
+<g class="k37"><text x="16" y="321" font-size="14"><tspan fill="#9298ac">00:00:02 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">host called home, sent: 3184 bytes</tspan></text></g>
+<g class="k38"><text x="16" y="341" font-size="14"><tspan fill="#9298ac">00:00:03 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">received output:</tspan></text></g>
+<g class="k38"><text x="16" y="361" font-size="14"><tspan fill="#ececf1">Uptime: 3 days, 6 hours, 41 minutes, 12 seconds</tspan></text></g>
+<g class="k38"><text x="16" y="381" font-size="14"><tspan fill="#ececf1">Local time: 2026-10-10 14:03:05</tspan></text></g>
+<g class="k38"><text x="16" y="401" font-size="14"><tspan fill="#ececf1">Boot time: 2026-10-07 07:21:53</tspan></text></g>
+<g class="k39"><text x="16" y="421" font-size="14"><tspan fill="#9298ac">00:00:05 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">ipconfig</tspan></text></g>
+<g class="k40"><text x="16" y="441" font-size="14"><tspan fill="#9298ac">00:00:05 </tspan><tspan fill="#61cce6">[*] </tspan><tspan fill="#ececf1">Tasked beacon to run ipconfig BOF (T1016)</tspan></text></g>
+<g class="k41"><text x="16" y="461" font-size="14"><tspan fill="#9298ac">00:00:06 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">host called home, sent: 9856 bytes</tspan></text></g>
+<g class="k42"><text x="16" y="281" font-size="14"><tspan fill="#ececf1">   DNS Suffix Search List. . . . . . : contoso.lab</tspan></text></g>
+<g class="k42"><text x="16" y="301" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k43"><text x="16" y="281" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k42"><text x="16" y="321" font-size="14"><tspan fill="#ececf1">Ethernet adapter Ethernet:</tspan></text></g>
+<g class="k43"><text x="16" y="301" font-size="14"><tspan fill="#ececf1">Ethernet adapter Ethernet:</tspan></text></g>
+<g class="k44"><text x="16" y="281" font-size="14"><tspan fill="#ececf1">Ethernet adapter Ethernet:</tspan></text></g>
+<g class="k42"><text x="16" y="341" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k43"><text x="16" y="321" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k44"><text x="16" y="301" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k45"><text x="16" y="281" font-size="14"><tspan fill="#ececf1"></tspan></text></g>
+<g class="k42"><text x="16" y="361" font-size="14"><tspan fill="#ececf1">   Connection-specific DNS Suffix  . :</tspan></text></g>
+<g class="k43"><text x="16" y="341" font-size="14"><tspan fill="#ececf1">   Connection-specific DNS Suffix  . :</tspan></text></g>
+<g class="k44"><text x="16" y="321" font-size="14"><tspan fill="#ececf1">   Connection-specific DNS Suffix  . :</tspan></text></g>
+<g class="k45"><text x="16" y="301" font-size="14"><tspan fill="#ececf1">   Connection-specific DNS Suffix  . :</tspan></text></g>
+<g class="k42"><text x="16" y="381" font-size="14"><tspan fill="#ececf1">   Description . . . . . . . . . . . : Red Hat VirtIO Ethernet Adapter</tspan></text></g>
+<g class="k43"><text x="16" y="361" font-size="14"><tspan fill="#ececf1">   Description . . . . . . . . . . . : Red Hat VirtIO Ethernet Adapter</tspan></text></g>
+<g class="k44"><text x="16" y="341" font-size="14"><tspan fill="#ececf1">   Description . . . . . . . . . . . : Red Hat VirtIO Ethernet Adapter</tspan></text></g>
+<g class="k45"><text x="16" y="321" font-size="14"><tspan fill="#ececf1">   Description . . . . . . . . . . . : Red Hat VirtIO Ethernet Adapter</tspan></text></g>
+<g class="k42"><text x="16" y="401" font-size="14"><tspan fill="#ececf1">   Physical Address. . . . . . . . . : 00-16-3E-2A-5C-91</tspan></text></g>
+<g class="k43"><text x="16" y="381" font-size="14"><tspan fill="#ececf1">   Physical Address. . . . . . . . . : 00-16-3E-2A-5C-91</tspan></text></g>
+<g class="k44"><text x="16" y="361" font-size="14"><tspan fill="#ececf1">   Physical Address. . . . . . . . . : 00-16-3E-2A-5C-91</tspan></text></g>
+<g class="k45"><text x="16" y="341" font-size="14"><tspan fill="#ececf1">   Physical Address. . . . . . . . . : 00-16-3E-2A-5C-91</tspan></text></g>
+<g class="k42"><text x="16" y="421" font-size="14"><tspan fill="#ececf1">   DHCP Enabled. . . . . . . . . . . : No</tspan></text></g>
+<g class="k43"><text x="16" y="401" font-size="14"><tspan fill="#ececf1">   DHCP Enabled. . . . . . . . . . . : No</tspan></text></g>
+<g class="k44"><text x="16" y="381" font-size="14"><tspan fill="#ececf1">   DHCP Enabled. . . . . . . . . . . : No</tspan></text></g>
+<g class="k45"><text x="16" y="361" font-size="14"><tspan fill="#ececf1">   DHCP Enabled. . . . . . . . . . . : No</tspan></text></g>
+<g class="k42"><text x="16" y="441" font-size="14"><tspan fill="#ececf1">   Autoconfiguration Enabled . . . . : Yes</tspan></text></g>
+<g class="k43"><text x="16" y="421" font-size="14"><tspan fill="#ececf1">   Autoconfiguration Enabled . . . . : Yes</tspan></text></g>
+<g class="k44"><text x="16" y="401" font-size="14"><tspan fill="#ececf1">   Autoconfiguration Enabled . . . . : Yes</tspan></text></g>
+<g class="k45"><text x="16" y="381" font-size="14"><tspan fill="#ececf1">   Autoconfiguration Enabled . . . . : Yes</tspan></text></g>
+<g class="k42"><text x="16" y="461" font-size="14"><tspan fill="#ececf1">   Link-local IPv6 Address . . . . . : fe80::a4c1:2f9b:6d3e:81c2%6(Preferred)</tspan></text></g>
+<g class="k43"><text x="16" y="441" font-size="14"><tspan fill="#ececf1">   Link-local IPv6 Address . . . . . : fe80::a4c1:2f9b:6d3e:81c2%6(Preferred)</tspan></text></g>
+<g class="k44"><text x="16" y="421" font-size="14"><tspan fill="#ececf1">   Link-local IPv6 Address . . . . . : fe80::a4c1:2f9b:6d3e:81c2%6(Preferred)</tspan></text></g>
+<g class="k45"><text x="16" y="401" font-size="14"><tspan fill="#ececf1">   Link-local IPv6 Address . . . . . : fe80::a4c1:2f9b:6d3e:81c2%6(Preferred)</tspan></text></g>
+<g class="k42"><text x="16" y="481" font-size="14"><tspan fill="#ececf1">   IPv4 Address. . . . . . . . . . . : 10.10.10.20(Preferred)</tspan></text></g>
+<g class="k43"><text x="16" y="461" font-size="14"><tspan fill="#ececf1">   IPv4 Address. . . . . . . . . . . : 10.10.10.20(Preferred)</tspan></text></g>
+<g class="k44"><text x="16" y="441" font-size="14"><tspan fill="#ececf1">   IPv4 Address. . . . . . . . . . . : 10.10.10.20(Preferred)</tspan></text></g>
+<g class="k45"><text x="16" y="421" font-size="14"><tspan fill="#ececf1">   IPv4 Address. . . . . . . . . . . : 10.10.10.20(Preferred)</tspan></text></g>
+<g class="k42"><text x="16" y="501" font-size="14"><tspan fill="#ececf1">   Subnet Mask . . . . . . . . . . . : 255.255.255.0</tspan></text></g>
+<g class="k43"><text x="16" y="481" font-size="14"><tspan fill="#ececf1">   Subnet Mask . . . . . . . . . . . : 255.255.255.0</tspan></text></g>
+<g class="k44"><text x="16" y="461" font-size="14"><tspan fill="#ececf1">   Subnet Mask . . . . . . . . . . . : 255.255.255.0</tspan></text></g>
+<g class="k45"><text x="16" y="441" font-size="14"><tspan fill="#ececf1">   Subnet Mask . . . . . . . . . . . : 255.255.255.0</tspan></text></g>
+<g class="k42"><text x="16" y="521" font-size="14"><tspan fill="#ececf1">   Default Gateway . . . . . . . . . : 10.10.10.1</tspan></text></g>
+<g class="k43"><text x="16" y="501" font-size="14"><tspan fill="#ececf1">   Default Gateway . . . . . . . . . : 10.10.10.1</tspan></text></g>
+<g class="k44"><text x="16" y="481" font-size="14"><tspan fill="#ececf1">   Default Gateway . . . . . . . . . : 10.10.10.1</tspan></text></g>
+<g class="k45"><text x="16" y="461" font-size="14"><tspan fill="#ececf1">   Default Gateway . . . . . . . . . : 10.10.10.1</tspan></text></g>
+<g class="k46"><text x="16" y="281" font-size="14"><tspan fill="#ececf1">   Default Gateway . . . . . . . . . : 10.10.10.1</tspan></text></g>
+<g class="k42"><text x="16" y="541" font-size="14"><tspan fill="#ececf1">   DNS Servers . . . . . . . . . . . : 10.10.10.10</tspan></text></g>
+<g class="k43"><text x="16" y="521" font-size="14"><tspan fill="#ececf1">   DNS Servers . . . . . . . . . . . : 10.10.10.10</tspan></text></g>
+<g class="k44"><text x="16" y="501" font-size="14"><tspan fill="#ececf1">   DNS Servers . . . . . . . . . . . : 10.10.10.10</tspan></text></g>
+<g class="k45"><text x="16" y="481" font-size="14"><tspan fill="#ececf1">   DNS Servers . . . . . . . . . . . : 10.10.10.10</tspan></text></g>
+<g class="k46"><text x="16" y="301" font-size="14"><tspan fill="#ececf1">   DNS Servers . . . . . . . . . . . : 10.10.10.10</tspan></text></g>
+<g class="k42"><text x="16" y="561" font-size="14"><tspan fill="#ececf1">   NetBIOS over Tcpip. . . . . . . . : Enabled</tspan></text></g>
+<g class="k43"><text x="16" y="541" font-size="14"><tspan fill="#ececf1">   NetBIOS over Tcpip. . . . . . . . : Enabled</tspan></text></g>
+<g class="k44"><text x="16" y="521" font-size="14"><tspan fill="#ececf1">   NetBIOS over Tcpip. . . . . . . . : Enabled</tspan></text></g>
+<g class="k45"><text x="16" y="501" font-size="14"><tspan fill="#ececf1">   NetBIOS over Tcpip. . . . . . . . : Enabled</tspan></text></g>
+<g class="k46"><text x="16" y="321" font-size="14"><tspan fill="#ececf1">   NetBIOS over Tcpip. . . . . . . . : Enabled</tspan></text></g>
+<g class="k43"><text x="16" y="561" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">arp</tspan></text></g>
+<g class="k44"><text x="16" y="541" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">arp</tspan></text></g>
+<g class="k45"><text x="16" y="521" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">arp</tspan></text></g>
+<g class="k46"><text x="16" y="341" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">&gt;&gt;&gt; </tspan><tspan fill="#ececf1">arp</tspan></text></g>
+<g class="k44"><text x="16" y="561" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">[*] </tspan><tspan fill="#ececf1">Tasked beacon to run arp BOF (T1016, T1018)</tspan></text></g>
+<g class="k45"><text x="16" y="541" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">[*] </tspan><tspan fill="#ececf1">Tasked beacon to run arp BOF (T1016, T1018)</tspan></text></g>
+<g class="k46"><text x="16" y="361" font-size="14"><tspan fill="#9298ac">00:00:09 </tspan><tspan fill="#61cce6">[*] </tspan><tspan fill="#ececf1">Tasked beacon to run arp BOF (T1016, T1018)</tspan></text></g>
+<g class="k45"><text x="16" y="561" font-size="14"><tspan fill="#9298ac">00:00:10 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">host called home, sent: 4512 bytes</tspan></text></g>
+<g class="k46"><text x="16" y="381" font-size="14"><tspan fill="#9298ac">00:00:10 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">host called home, sent: 4512 bytes</tspan></text></g>
+<g class="k46"><text x="16" y="401" font-size="14"><tspan fill="#9298ac">00:00:10 </tspan><tspan fill="#51d8ba">[+] </tspan><tspan fill="#ececf1">received output:</tspan></text></g>
+<g class="k46"><text x="16" y="421" font-size="14"><tspan fill="#ececf1">Inteface  --- 0x6</tspan></text></g>
+<g class="k46"><text x="16" y="441" font-size="14"><tspan fill="#ececf1">Internet Address        Physical Address        Type</tspan></text></g>
+<g class="k46"><text x="16" y="461" font-size="14"><tspan fill="#ececf1">10.10.10.1              00-16-3E-1F-03-01       dynamic</tspan></text></g>
+<g class="k46"><text x="16" y="481" font-size="14"><tspan fill="#ececf1">10.10.10.10             00-16-3E-7B-22-0A       dynamic</tspan></text></g>
+<g class="k46"><text x="16" y="501" font-size="14"><tspan fill="#ececf1">10.10.10.30             00-16-3E-C4-11-5D       dynamic</tspan></text></g>
+<g class="k46"><text x="16" y="521" font-size="14"><tspan fill="#ececf1">10.10.10.255            FF-FF-FF-FF-FF-FF       static</tspan></text></g>
+<g class="k46"><text x="16" y="541" font-size="14"><tspan fill="#ececf1">224.0.0.22              01-00-5E-00-00-16       static</tspan></text></g>
+<g class="k46"><text x="16" y="561" font-size="14"><tspan fill="#ececf1">239.255.255.250         01-00-5E-7F-FF-FA       static</tspan></text></g>
+<g class="k0"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k47"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">1s</tspan></text></g>
+<g class="k48"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">2s</tspan></text></g>
+<g class="k49"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k50"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k51"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">1s</tspan></text></g>
+<g class="k52"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">2s</tspan></text></g>
+<g class="k53"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">3s</tspan></text></g>
+<g class="k41"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k54"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k55"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">1s</tspan></text></g>
+<g class="k56"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">2s</tspan></text></g>
+<g class="k45"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k57"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">42ms</tspan></text></g>
+<g class="k58"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">1s</tspan></text></g>
+<g class="k59"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">2s</tspan></text></g>
+<g class="k60"><text x="951.1" y="100" font-size="13" text-anchor="middle"><tspan fill="#142c48">3s</tspan></text></g>
+</svg>

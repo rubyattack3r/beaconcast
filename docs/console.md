@@ -1,18 +1,20 @@
 # Console
 
-Beaconcast draws the parts of the client a Beacon demo needs:
+## Themes
 
-- A title bar with window-control dots and, if the scene sets `title`, its
-  text.
-- The session table, with one selected session row whose `last` column resets
-  at every check-in and then counts up.
-- An Event Log tab and the selected `Beacon <internal>@<pid>` tab.
-- The Beacon console, which scrolls whole lines once output fills it.
-- The status bar, formatted like the client:
-  `[computer] - arch |  user | pid - arch  | Note: note`, with a `last:Ns`
-  counter on the right.
-- The `beacon>` input line, where commands are typed before being echoed into
-  the console with an underlined prompt.
+The default `beacon` theme shows the Event Log and Beacon tabs, a
+`beacon>` prompt, and a status bar with the time since the last check-in.
+
+Set `theme = "havoc-pro"` at the top of a scene or override it for one run.
+
+```sh
+beaconcast frame --theme havoc-pro -o preview.png examples/situational-awareness.toml
+```
+
+The Havoc Pro theme shows a single session tab, timestamps relative to the
+start of the scene, and a `>>>` prompt. The status bar shows the host,
+process, PID, architecture, and user. The toolbar represents one target
+and one session with no pivots or elevated sessions.
 
 ## Events
 
@@ -24,32 +26,43 @@ Beaconcast draws the parts of the client a Beacon demo needs:
 | `info` | `[*]` line with the text |
 | `error` | `[-]` line with the text |
 
-`checkin` and `output` also reset the session's `last` column and the status
-bar's `last:` counter.
+`checkin` and `output` also reset the session's `last` column and the Beacon
+status bar's `last:` counter.
 
 ## Session table
 
-The default columns are `external`, `internal`, `listener`, `user`,
-`computer`, `note`, `process`, `pid`, `arch`, and `last`. Set
-`session.columns` to reorder them, hide some, or add new ones; a column the
-console does not know shows its value from `session.extra`:
+| Theme | Default columns in display order |
+|---|---|
+| `beacon` | `external`, `internal`, `listener`, `user`, `computer`, `note`, `process`, `pid`, `arch`, `last` |
+| `havoc-pro` | `listener`, `user`, `computer` (Host), `domain`, `process`, `pid`, `arch`, `system`, `last` |
+
+In Havoc Pro, set `domain` and `system` in `session.extra` to fill those
+cells. The tab uses `session_id` and `domain` when available, falling back
+to the PID and computer name.
 
 ```toml
 [session]
-columns = ["external", "internal", "user", "computer", "process", "pid", "arch", "sleep", "last"]
+extra = { domain = "contoso.lab", system = "Windows 10", session_id = "DEMO-01" }
+```
+
+An explicit `session.columns` list overrides either theme's defaults. Give
+each custom column a matching value in `session.extra`.
+
+```toml
+[session]
+columns = ["internal", "user", "computer", "sleep", "last"]
 extra = { sleep = "60s 10%" }
 ```
 
-Columns widen to fit their heading and value.
+Columns widen to fit their heading and value. The window also reserves space
+for the title, session tab, and status bar, even when their fields are hidden
+in the table. The [image size limit](scene-format.md#limits) still applies.
 
 ## Color modes
 
-The [`mode`](scene-format.md#top-level) key or `--mode` selects the dark
-(default) or light mode. The console stays black in both modes, as it does in the client's
-light theme. The light mode follows the client's light theme elsewhere: a
-light window frame and session table, a white selected tab beside a
-blue-grey one, a light status bar, and a white input line. The dark mode
-uses dark equivalents throughout. Colors are matched by eye rather than
-taken from the client. Raster output fills the rounded window corners with
-`#0d1117` in dark mode and `#ffffff` in light mode unless `--background`
-names another color.
+Use [`mode`](scene-format.md#top-level) or `--mode` to select `dark`
+(default) or `light`. The transcript stays dark in both modes.
+
+For PNG and GIF, `--background` sets the color behind the rounded corners.
+It defaults to white in light mode. In dark mode it defaults to `#0d1117`
+for Beacon and `#414454` for Havoc Pro.
