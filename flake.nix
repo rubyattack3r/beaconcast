@@ -20,12 +20,12 @@
         system:
         let
           pkgs = pkgsFor system;
-          beaconcast = pkgs.buildGoModule {
+          beaconcast = pkgs.buildGo126Module {
             pname = "beaconcast";
             inherit version;
 
             src = pkgs.lib.cleanSource ./.;
-            vendorHash = "sha256-oXRFTNWbbPpyveNAwY9EzUYcWTgoRcnNUJQkiPghbbU=";
+            vendorHash = "sha256-8IWjdjooeJyJy6v0SBiu765GnvCMPOBNIwieuqirAo4=";
             subPackages = [ "cmd/beaconcast" ];
 
             ldflags = [
@@ -81,7 +81,7 @@
           default = pkgs.mkShell {
             packages = [
               pkgs.actionlint
-              pkgs.go
+              pkgs.go_1_26
               pkgs.golangci-lint
               pkgs.goreleaser
               pkgs.gopls
