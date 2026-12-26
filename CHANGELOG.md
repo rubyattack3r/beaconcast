@@ -5,6 +5,10 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Updated Go to 1.26.12 and Brotli to 1.2.8 to pick up security fixes.
+
 ## [0.1.0] - 2026-10-10
 
 ### Added

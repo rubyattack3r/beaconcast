@@ -26,7 +26,7 @@ Every SVG that Beaconcast renders embeds a subset of the font under the name
 | [github.com/tdewolff/font](https://github.com/tdewolff/font) | MIT |
 | [github.com/tdewolff/parse](https://github.com/tdewolff/parse) | MIT |
 | [golang.org/x/image](https://pkg.go.dev/golang.org/x/image) | BSD-3-Clause |
-| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | BSD-3-Clause |
+| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (AMD64 builds) | BSD-3-Clause |
 | [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | BSD-3-Clause |
 
 Portions of this software are based in part on the work of the FreeType Team

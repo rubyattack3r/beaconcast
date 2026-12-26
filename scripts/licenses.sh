@@ -8,9 +8,14 @@ out=licenses
 check=false
 [ "${1:-}" = "--check" ] && check=true
 
-modules=$(for os in linux darwin windows; do
-	GOOS=$os go list -deps -f '{{with .Module}}{{.Path}}{{end}}' ./cmd/beaconcast
-done | sort -u | grep -v '^github.com/rubyattack3r/beaconcast$' | grep .)
+modules=$(
+	for os in linux darwin windows; do
+		for arch in amd64 arm64; do
+			GOOS=$os GOARCH=$arch CGO_ENABLED=0 go list -deps -f '{{with .Module}}{{.Path}}{{end}}' ./cmd/beaconcast
+		done
+	done
+)
+modules=$(printf '%s\n' "$modules" | sort -u | grep -v '^github.com/rubyattack3r/beaconcast$' | grep .)
 
 status=0
 for module in $modules; do
