@@ -2,16 +2,17 @@
 
 ## Themes
 
-The default `beacon` theme shows the Event Log and Beacon tabs, a
-`beacon>` prompt, and a status bar with the time since the last check-in.
+The Cobalt Strike theme (`beacon`, the default) shows the Event Log and
+Beacon tabs, a `beacon>` prompt, and the time since the last check-in.
 
-Set `theme = "havoc-pro"` at the top of a scene or override it for one run.
+To use the Havoc Professional theme, set `theme = "havoc-pro"` at the top
+of a scene or override the theme for one run.
 
 ```sh
 beaconcast frame --theme havoc-pro -o preview.png examples/situational-awareness.toml
 ```
 
-The Havoc Pro theme shows a single session tab, timestamps relative to the
+This theme shows a single session tab, timestamps relative to the
 start of the scene, and a `>>>` prompt. The status bar shows the host,
 process, PID, architecture, and user. The toolbar represents one target
 and one session with no pivots or elevated sessions.
@@ -36,7 +37,7 @@ status bar's `last:` counter.
 | `beacon` | `external`, `internal`, `listener`, `user`, `computer`, `note`, `process`, `pid`, `arch`, `last` |
 | `havoc-pro` | `listener`, `user`, `computer` (Host), `domain`, `process`, `pid`, `arch`, `system`, `last` |
 
-In Havoc Pro, set `domain` and `system` in `session.extra` to fill those
+In `havoc-pro`, set `domain` and `system` in `session.extra` to fill those
 cells. The tab uses `session_id` and `domain` when available, falling back
 to the PID and computer name.
 
@@ -65,4 +66,4 @@ Use [`mode`](scene-format.md#top-level) or `--mode` to select `dark`
 
 For PNG and GIF, `--background` sets the color behind the rounded corners.
 It defaults to white in light mode. In dark mode it defaults to `#0d1117`
-for Beacon and `#414454` for Havoc Pro.
+for `beacon` and `#414454` for `havoc-pro`.

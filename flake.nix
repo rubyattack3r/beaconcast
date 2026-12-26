@@ -1,5 +1,5 @@
 {
-  description = "Beaconcast: animated Cobalt Strike Beacon console demos";
+  description = "Beaconcast: animated console demos";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -44,7 +44,7 @@
             '';
 
             meta = {
-              description = "Render scripted Cobalt Strike Beacon console demos as animated SVG and GIF";
+              description = "Render scripted console demos as animated SVG and GIF";
               homepage = "https://github.com/rubyattack3r/beaconcast";
               license = pkgs.lib.licenses.mit;
               mainProgram = "beaconcast";
@@ -64,7 +64,7 @@
         default = {
           type = "app";
           program = "${self.packages.${system}.default}/bin/beaconcast";
-          meta.description = "Render a Beacon console demo from a scene file";
+          meta.description = "Render a console demo from a scene file";
         };
       });
 

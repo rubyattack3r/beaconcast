@@ -90,8 +90,7 @@ type rawTiming struct {
 	Speed        *float64 `toml:"speed"`
 }
 
-// Session describes the Beacon session shown in the session table, the
-// Beacon tab, and the status bar.
+// Session supplies the values shown in the session table, tab, and status bar.
 type Session struct {
 	External string `toml:"external"`
 	Internal string `toml:"internal"`

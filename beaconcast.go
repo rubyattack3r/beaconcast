@@ -1,7 +1,6 @@
-// Package beaconcast renders scripted Cobalt Strike Beacon console demos as
-// animated SVG and GIF. The CLI is an adapter over the public packages: scene
-// loads and validates scene files, console lays a scene out as a
-// draw.Document, and render draws documents as SVG, PNG, or GIF.
+// Package beaconcast renders scripted console demos as animated SVG and GIF.
+// The scene package loads and validates scene files, console lays out each
+// scene as a draw.Document, and render draws it as SVG, PNG, or GIF.
 package beaconcast
 
 import (
