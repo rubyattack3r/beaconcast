@@ -11,11 +11,11 @@ check=false
 modules=$(
 	for os in linux darwin windows; do
 		for arch in amd64 arm64; do
-			GOOS=$os GOARCH=$arch CGO_ENABLED=0 go list -deps -f '{{with .Module}}{{.Path}}{{end}}' ./cmd/beaconcast
+			GOOS=$os GOARCH=$arch CGO_ENABLED=0 go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}}{{end}}{{end}}' ./cmd/beaconcast
 		done
 	done
 )
-modules=$(printf '%s\n' "$modules" | sort -u | grep -v '^github.com/rubyattack3r/beaconcast$' | grep .)
+modules=$(printf '%s\n' "$modules" | sort -u | grep .)
 
 status=0
 for module in $modules; do

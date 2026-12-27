@@ -26,8 +26,8 @@ scrolling helper that moves lines up as new output arrives, keeping the
 window within its maximum height. It scrolls by whole lines, so a line is
 always either fully visible or gone.
 
-Renderers never see the scene. `render.SVG` gives each timed element a CSS
-animation that toggles its opacity once per loop and embeds a font subset.
+Renderers never see the scene. `render.SVG` embeds a font subset and shares
+CSS keyframes among elements with matching visibility and blink timing.
 `render.Frame` draws the shapes visible at one moment in pure Go, and
 `render.GIF` encodes a sequence of such frames, storing only changed pixels.
 Because every output draws the same shapes, the SVG and the GIF cannot drift
@@ -35,4 +35,5 @@ apart, and tests compare GIF frames with directly rendered frames.
 
 The CLI in `internal/cli` is an adapter over these packages and has no
 privileged access to them. `internal/fonts` embeds JetBrains Mono, subsets it
-for SVG output, and provides raster faces.
+for SVG output, and provides raster faces. Each raster render owns its
+mutable font faces and reuses them across GIF frames.

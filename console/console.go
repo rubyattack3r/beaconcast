@@ -102,7 +102,7 @@ func layout(sc *scene.Scene, tl *timeline.Timeline) *draw.Document {
 	for _, r := range prompt {
 		promptText += r.Text
 	}
-	promptWidth := textWidth(promptText, csFont)
+	promptWidth := draw.TextWidth(promptText, csFont)
 	tab, tabX := sessionTab(s, havoc)
 	titleMargin, statusX := csPad, 6.0
 	if !havoc {
@@ -113,22 +113,22 @@ func layout(sc *scene.Scene, tl *timeline.Timeline) *draw.Document {
 	statusWidth := 2 * statusX
 	if !havoc {
 		// The counter can display four characters after "last:" (42ms or 600s).
-		statusWidth += textWidth("last:42ms", csSmall) + csPad
+		statusWidth += draw.TextWidth("last:42ms", csSmall) + csPad
 	}
 	for _, r := range status {
-		statusWidth += textWidth(r.Text, csSmall)
+		statusWidth += draw.TextWidth(r.Text, csSmall)
 	}
-	width := max(csMinWidth, table.width+csPad, statusWidth, textWidth(sc.Title, csSmall)+2*titleMargin,
-		tabX+textWidth(tab, csSmall)+24+csPad)
+	width := max(csMinWidth, table.width+csPad, statusWidth, draw.TextWidth(sc.Title, csSmall)+2*titleMargin,
+		tabX+draw.TextWidth(tab, csSmall)+24+csPad)
 	for _, line := range lines {
 		total := 0.0
 		for _, r := range line.runs {
-			total += textWidth(r.Text, csFont)
+			total += draw.TextWidth(r.Text, csFont)
 		}
 		width = max(width, total+2*csPad)
 	}
 	for _, command := range sc.Commands {
-		width = max(width, textWidth(promptText+command.Input, csFont)+2*csPad+draw.Advance*csFont)
+		width = max(width, draw.TextWidth(promptText+command.Input, csFont)+2*csPad+draw.Advance*csFont)
 	}
 
 	tabsTop := table.top + table.height + csSplitH
@@ -166,7 +166,7 @@ func layout(sc *scene.Scene, tl *timeline.Timeline) *draw.Document {
 	} else {
 		idleTab := "Event Log  X"
 		static = append(static,
-			draw.Rect{X: csPad - 8, Y: tabsTop + 4, W: textWidth(idleTab, csSmall) + 24, H: csTabsH - 4, Fill: c.tabIdle, Radius: 4, Corners: draw.TopLeft | draw.TopRight},
+			draw.Rect{X: csPad - 8, Y: tabsTop + 4, W: draw.TextWidth(idleTab, csSmall) + 24, H: csTabsH - 4, Fill: c.tabIdle, Radius: 4, Corners: draw.TopLeft | draw.TopRight},
 			label(csPad+4, tabsTop+20, csSmall, c.tabIdleText, idleTab),
 		)
 	}
@@ -175,7 +175,7 @@ func layout(sc *scene.Scene, tl *timeline.Timeline) *draw.Document {
 		sessionBG, sessionFG = c.console, c.text
 	}
 	static = append(static,
-		draw.Rect{X: tabX, Y: tabsTop + 4, W: textWidth(tab, csSmall) + 24, H: csTabsH - 4, Fill: sessionBG, Radius: 4, Corners: draw.TopLeft | draw.TopRight},
+		draw.Rect{X: tabX, Y: tabsTop + 4, W: draw.TextWidth(tab, csSmall) + 24, H: csTabsH - 4, Fill: sessionBG, Radius: 4, Corners: draw.TopLeft | draw.TopRight},
 		label(tabX+12, tabsTop+20, csSmall, sessionFG, tab),
 		draw.Rect{Y: consoleTop, W: width, H: consoleH, Fill: c.console},
 		draw.Rect{Y: statusTop, W: width, H: csStatusH, Fill: c.statusBG},

@@ -6,9 +6,10 @@ package scene
 
 import (
 	"fmt"
+	"maps"
+	"math"
 	"os"
 	"slices"
-	"sort"
 	"strings"
 	"unicode/utf8"
 
@@ -191,7 +192,7 @@ func Parse(text string) (*Scene, error) {
 		for i, key := range undecoded {
 			keys[i] = key.String()
 		}
-		sort.Strings(keys)
+		slices.Sort(keys)
 		return nil, fmt.Errorf("unknown scene keys: %s", strings.Join(keys, ", "))
 	}
 	sc.fillDefaults()
@@ -246,6 +247,22 @@ func (sc *Scene) fillDefaults() {
 	}
 }
 
+// LoopDuration adds the final hold to the last command's completion time.
+// Allow for accumulated floating-point error at the 600-second boundary.
+func (t Timing) LoopDuration(done float64) float64 {
+	speed := t.Speed
+	if speed <= 0 {
+		speed = 1
+	}
+	duration := done + t.Hold/speed
+	if math.Abs(duration-MaxDuration) <= 1e-10 {
+		return MaxDuration
+	}
+	return duration
+}
+
+func validSeconds(v float64) bool { return v >= 0 && v <= math.MaxFloat64 }
+
 func (sc *Scene) validate() error {
 	if len(sc.Commands) == 0 {
 		return fmt.Errorf("scene has no [[command]] entries")
@@ -254,18 +271,19 @@ func (sc *Scene) validate() error {
 		return fmt.Errorf("scene has %d commands; the limit is %d", len(sc.Commands), MaxCommands)
 	}
 	lines := 0
-	total := sc.Timing.Start + sc.Timing.Hold
-	timings := map[string]float64{
-		"start": sc.Timing.Start, "type_interval": sc.Timing.TypeInterval,
-		"after_typing": sc.Timing.AfterTyping, "between": sc.Timing.Between,
-		"hold": sc.Timing.Hold,
-	}
-	for name, value := range timings {
-		if value < 0 {
-			return fmt.Errorf("timing.%s must not be negative", name)
+	t := sc.Timing
+	for _, field := range []struct {
+		name  string
+		value float64
+	}{
+		{"start", t.Start}, {"type_interval", t.TypeInterval},
+		{"after_typing", t.AfterTyping}, {"between", t.Between}, {"hold", t.Hold},
+	} {
+		if !validSeconds(field.value) {
+			return fmt.Errorf("timing.%s must be finite and non-negative", field.name)
 		}
 	}
-	if sc.Timing.Speed < 0.1 || sc.Timing.Speed > 10 {
+	if !(t.Speed >= 0.1 && t.Speed <= 10) {
 		return fmt.Errorf("timing.speed must be between 0.1 and 10")
 	}
 	if err := ValidateTheme(sc.Theme); err != nil {
@@ -277,9 +295,10 @@ func (sc *Scene) validate() error {
 	if err := sc.Session.validateColumns(); err != nil {
 		return err
 	}
-	if sc.Height != 0 && (sc.Height < MinHeight || sc.Height > MaxHeight) {
+	if sc.Height != 0 && !(sc.Height >= MinHeight && sc.Height <= MaxHeight) {
 		return fmt.Errorf("height must be between %d and %d pixels", MinHeight, MaxHeight)
 	}
+	total := t.Start / t.Speed
 	for i, command := range sc.Commands {
 		where := fmt.Sprintf("command %d", i+1)
 		if strings.TrimSpace(command.Input) == "" {
@@ -288,20 +307,25 @@ func (sc *Scene) validate() error {
 		if strings.Contains(command.Input, "\n") {
 			return fmt.Errorf("%s: input must be a single line", where)
 		}
-		if n := utf8.RuneCountInString(command.Input); n > MaxInputRunes {
+		n := utf8.RuneCountInString(command.Input)
+		if n > MaxInputRunes {
 			return fmt.Errorf("%s: input has %d characters; the limit is %d", where, n, MaxInputRunes)
 		}
 		if len(command.Events) > MaxEvents {
 			return fmt.Errorf("%s: %d events; the limit is %d", where, len(command.Events), MaxEvents)
 		}
-		total += float64(utf8.RuneCountInString(command.Input))*sc.Timing.TypeInterval + sc.Timing.AfterTyping + sc.Timing.Between
+		if i > 0 {
+			total += t.Between / t.Speed
+		}
+		total += float64(n) * (t.TypeInterval / t.Speed)
+		total += t.AfterTyping / t.Speed
 		for j, event := range command.Events {
 			at := fmt.Sprintf("%s, event %d", where, j+1)
 			if !kinds[event.Kind] {
 				return fmt.Errorf("%s: unknown kind %q (want task, checkin, output, info, or error)", at, event.Kind)
 			}
-			if event.At < 0 {
-				return fmt.Errorf("%s: at must not be negative", at)
+			if !validSeconds(event.At) {
+				return fmt.Errorf("%s: at must be finite and non-negative", at)
 			}
 			if j > 0 && event.At < command.Events[j-1].At {
 				return fmt.Errorf("%s: events must be in time order", at)
@@ -312,13 +336,17 @@ func (sc *Scene) validate() error {
 			lines += len(event.Lines())
 		}
 		if n := len(command.Events); n > 0 {
-			total += command.Events[n-1].At
+			total += command.Events[n-1].At / t.Speed
 		}
 	}
 	if lines > MaxLines {
 		return fmt.Errorf("scene has %d event lines; the limit is %d", lines, MaxLines)
 	}
-	if total /= sc.Timing.Speed; total > MaxDuration {
+	total = t.LoopDuration(total)
+	if total <= 0 {
+		return fmt.Errorf("scene duration must be positive")
+	}
+	if total > MaxDuration {
 		return fmt.Errorf("scene lasts about %.0fs; the limit is %.0fs", total, MaxDuration)
 	}
 	return nil
@@ -346,11 +374,11 @@ func (s Session) validateColumns() error {
 			return fmt.Errorf("session.columns lists %q, which needs a value in [session.extra]", column)
 		}
 	}
-	for key, value := range s.Extra {
+	for _, key := range slices.Sorted(maps.Keys(s.Extra)) {
 		if knownColumns[key] {
 			return fmt.Errorf("session.extra.%s duplicates a built-in column; set session.%s instead", key, key)
 		}
-		if utf8.RuneCountInString(value) > 64 {
+		if utf8.RuneCountInString(s.Extra[key]) > 64 {
 			return fmt.Errorf("session.extra.%s is longer than 64 characters", key)
 		}
 	}

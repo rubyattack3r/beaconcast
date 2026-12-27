@@ -5,6 +5,24 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Changed
+
+- Animated SVGs support up to 1,200 blink transitions per document. This
+  covers every valid scene and bounds work for custom Go documents.
+
+### Fixed
+
+- Protect scene files and other outputs from accidental overwrites when
+  output paths coincide.
+- Count gaps only between commands and reject nonfinite scene values and
+  zero-duration loops. Accept exact loop and GIF frame limits despite rounding.
+- Capture the final instant of short loops and reject out-of-range frame times.
+- Preserve short SVG durations and synchronize cursor blinking with raster frames.
+- Support pointer shapes in Go documents and isolate font faces across
+  concurrent renders.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

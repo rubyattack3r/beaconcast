@@ -17,7 +17,7 @@ func main() {
 		info.Main.Version != "" && info.Main.Version != "(devel)" {
 		version = info.Main.Version
 	}
-	command := cli.New(cli.Application{Version: version})
+	command := cli.New(version)
 	if err := command.Execute(); err != nil {
 		fmt.Fprintf(os.Stderr, "beaconcast: %v\n", err)
 		os.Exit(1)

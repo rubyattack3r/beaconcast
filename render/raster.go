@@ -33,7 +33,8 @@ func ParseColor(c draw.Color) (color.RGBA, error) {
 
 // rasterizer draws shapes onto an RGBA image.
 type rasterizer struct {
-	img *image.RGBA
+	img   *image.RGBA
+	faces fonts.Faces
 }
 
 func newCanvas(doc *draw.Document, background draw.Color) (*rasterizer, error) {
@@ -43,11 +44,11 @@ func newCanvas(doc *draw.Document, background draw.Color) (*rasterizer, error) {
 	}
 	img := image.NewRGBA(image.Rect(0, 0, int(math.Ceil(doc.Width)), int(math.Ceil(doc.Height))))
 	imagedraw.Draw(img, img.Bounds(), image.NewUniform(bg), image.Point{}, imagedraw.Src)
-	return &rasterizer{img: img}, nil
+	return &rasterizer{img: img, faces: make(fonts.Faces)}, nil
 }
 
 func (r *rasterizer) draw(shape draw.Shape) error {
-	switch s := shape.(type) {
+	switch s := draw.Value(shape).(type) {
 	case draw.Rect:
 		return r.rect(s)
 	case draw.Text:
@@ -87,7 +88,7 @@ func distance(s draw.Rect, px, py float64) float64 {
 		case px < s.X+radius && py > s.Y+s.H-radius:
 			corner, cx, cy = draw.BottomLeft, s.X+radius, s.Y+s.H-radius
 		}
-		if corner != 0 && corners&corner != 0 {
+		if corners&corner != 0 {
 			return math.Hypot(px-cx, py-cy) - radius
 		}
 	}
@@ -133,7 +134,7 @@ func (r *rasterizer) rect(s draw.Rect) error {
 func (r *rasterizer) text(t draw.Text) error {
 	total := 0.0
 	for _, run := range t.Runs {
-		total += float64(len([]rune(run.Text))) * draw.Advance * t.Size
+		total += draw.TextWidth(run.Text, t.Size)
 	}
 	x := t.X
 	switch t.Anchor {
@@ -143,7 +144,7 @@ func (r *rasterizer) text(t draw.Text) error {
 		x -= total
 	}
 	for _, run := range t.Runs {
-		face, err := fonts.Face(t.Size, run.Bold)
+		face, err := r.faces.Face(t.Size, run.Bold)
 		if err != nil {
 			return err
 		}
@@ -154,7 +155,7 @@ func (r *rasterizer) text(t draw.Text) error {
 		drawer := font.Drawer{Dst: r.img, Src: image.NewUniform(c), Face: face,
 			Dot: fixed.Point26_6{X: fixed.Int26_6(x * 64), Y: fixed.Int26_6(t.Y * 64)}}
 		drawer.DrawString(run.Text)
-		advance := float64(len([]rune(run.Text))) * draw.Advance * t.Size
+		advance := draw.TextWidth(run.Text, t.Size)
 		if run.Underline {
 			if err := r.rect(draw.Rect{X: x, Y: t.Y + 2, W: advance, H: 1, Fill: run.Color}); err != nil {
 				return err

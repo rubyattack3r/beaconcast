@@ -81,28 +81,28 @@ func TestScrollKeepsNewestContentInView(t *testing.T) {
 	var elements []draw.Element
 	for i := 0; i < 10; i++ {
 		y := 100 + float64(i)*20 + 15
-		elements = append(elements, draw.Element{Shape: draw.Text{Y: y, Size: 14, Runs: []draw.Run{{Text: "x"}}}, Start: float64(i), End: 20})
+		elements = append(elements, draw.Element{Shape: draw.Text{Y: y, Size: 14, Runs: []draw.Run{{Text: fmt.Sprint(i)}}}, Start: float64(i), End: 20})
 	}
 	scrolled := scroll(elements, 100, 100, 20, 20)
-	visibleAt := func(t float64) []float64 {
-		var ys []float64
+	visibleAt := func(t float64) []draw.Text {
+		var rows []draw.Text
 		for _, e := range scrolled {
 			if e.Visible(t) {
-				ys = append(ys, e.Shape.(draw.Text).Y)
+				rows = append(rows, e.Shape.(draw.Text))
 			}
 		}
-		return ys
+		return rows
 	}
-	if got := visibleAt(3.5); len(got) != 4 || got[0] != 115 {
+	if got := visibleAt(3.5); len(got) != 4 || got[0].Y != 115 {
 		t.Fatalf("before overflow: %v", got)
 	}
 	got := visibleAt(15)
 	if len(got) != 5 {
 		t.Fatalf("after overflow: %d rows visible, want 5: %v", len(got), got)
 	}
-	for _, y := range got {
-		if top, bottom := draw.Bounds(draw.Text{Y: y, Size: 14}); top < 100 || bottom > 200 {
-			t.Fatalf("row at %v outside the view", y)
+	for i, row := range got {
+		if row.Runs[0].Text != fmt.Sprint(i+5) || row.Y != 115+float64(i)*20 {
+			t.Errorf("wrong content or position at row %d: %+v", i, row)
 		}
 	}
 }
@@ -236,7 +236,7 @@ func TestLongWindowLabels(t *testing.T) {
 					"user": &sc.Session.User, "internal": &sc.Session.Internal}[field]
 				*dest = strings.Repeat("x", 150)
 				doc, err := Build(sc)
-				if err != nil || doc.Width < textWidth(*dest, csSmall) {
+				if err != nil || doc.Width < draw.TextWidth(*dest, csSmall) {
 					t.Fatalf("long %s does not fit: %v", field, err)
 				}
 				*dest = strings.Repeat("x", 600)

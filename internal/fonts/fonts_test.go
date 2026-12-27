@@ -5,8 +5,10 @@ import (
 	"compress/zlib"
 	"encoding/binary"
 	"io"
+	"math/bits"
 	"testing"
 
+	tfont "github.com/tdewolff/font"
 	"golang.org/x/image/font/opentype"
 )
 
@@ -17,6 +19,11 @@ func sfntFromWOFF(t *testing.T, woff []byte) []byte {
 	out := make([]byte, 12+16*numTables)
 	copy(out, woff[4:8])
 	binary.BigEndian.PutUint16(out[4:], uint16(numTables))
+	selector := bits.Len(uint(numTables)) - 1
+	searchRange := 16 << selector
+	binary.BigEndian.PutUint16(out[6:], uint16(searchRange))
+	binary.BigEndian.PutUint16(out[8:], uint16(selector))
+	binary.BigEndian.PutUint16(out[10:], uint16(16*numTables-searchRange))
 	for i := 0; i < numTables; i++ {
 		entry := woff[44+20*i:]
 		offset := binary.BigEndian.Uint32(entry[4:])
@@ -28,7 +35,11 @@ func sfntFromWOFF(t *testing.T, woff []byte) []byte {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if data, err = io.ReadAll(reader); err != nil {
+			data, err = io.ReadAll(reader)
+			if closeErr := reader.Close(); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			if err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -60,12 +71,21 @@ func TestWOFFParsesAndPinsDate(t *testing.T) {
 		if bold {
 			original = boldTTF
 		}
-		_, head, _, err := tableOffset(sfnt, "head")
-		if err != nil {
-			t.Fatal(err)
+		if checksum(sfnt) != 0xB1B0AFBA {
+			t.Fatal("incorrect SFNT checksum adjustment")
 		}
-		_, origHead, _, _ := tableOffset(original, "head")
-		if !bytes.Equal(sfnt[head+28:head+36], original[origHead+28:origHead+36]) {
+		if len(sfnt) != int(binary.BigEndian.Uint32(woff[16:])) {
+			t.Fatal("incorrect WOFF totalSfntSize")
+		}
+		modified := func(data []byte) []byte {
+			t.Helper()
+			f, err := tfont.ParseSFNT(data, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return f.Tables["head"][28:36]
+		}
+		if !bytes.Equal(modified(sfnt), modified(original)) {
 			t.Error("subset modification date is not the original font's date")
 		}
 	}
