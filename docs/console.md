@@ -17,6 +17,10 @@ start of the scene, and a `>>>` prompt. The status bar shows the host,
 process, PID, architecture, and user. The toolbar represents one target
 and one session with no pivots or elevated sessions.
 
+The window widens to fit the title, tabs, table, transcript, and status
+bar, up to the [layout limit](scene-format.md#limits). The Beacon theme’s idle cursor
+starts visible each time it appears and blinks every half second.
+
 ## Events
 
 | Event | Console output |

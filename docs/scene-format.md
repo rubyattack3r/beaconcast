@@ -14,7 +14,9 @@ for the maximum file size, duration, and image dimensions.
 
 ## `[timing]`
 
-Durations are in seconds and can be zero. `speed` is a multiplier.
+Times are in seconds and must be finite and non-negative. An explicit
+`0` is honored as long as the whole loop has a positive duration.
+The gap between commands applies only when another command follows. `speed` is a multiplier.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -67,7 +69,8 @@ strings (`"..."`) write `\\` for a backslash.
 | Events per command | 200 |
 | Input length | 400 characters |
 | Event text lines in the scene | 1,000 |
-| Loop length | 600 seconds |
+| Loop length | Greater than zero and at most 600 seconds after speed scaling |
 | Session table columns | 20, with names up to 24 and extra values up to 64 characters |
 | Laid-out image size | 4096 × 4096 pixels |
 | GIF frames | 6,000, at 1–50 frames per second |
+| SVG blink transitions | 1,200 across distinct animation windows per document |

@@ -7,7 +7,9 @@ import (
 	_ "embed"
 	"encoding/binary"
 	"fmt"
-	"sort"
+	"maps"
+	"math/bits"
+	"slices"
 	"sync"
 
 	tfont "github.com/tdewolff/font"
@@ -25,9 +27,6 @@ var (
 	regular   *opentype.Font
 	bold      *opentype.Font
 	parseErr  error
-
-	faceMu sync.Mutex
-	faces  = map[faceKey]font.Face{}
 )
 
 type faceKey struct {
@@ -45,13 +44,14 @@ func parsed() error {
 	return parseErr
 }
 
+// Faces belongs to one render. Raster faces keep mutable glyph buffers.
+type Faces map[faceKey]font.Face
+
 // Face returns a cached raster face at the given pixel size.
-func Face(size float64, isBold bool) (font.Face, error) {
+func (faces Faces) Face(size float64, isBold bool) (font.Face, error) {
 	if err := parsed(); err != nil {
 		return nil, err
 	}
-	faceMu.Lock()
-	defer faceMu.Unlock()
 	key := faceKey{size, isBold}
 	if face, ok := faces[key]; ok {
 		return face, nil
@@ -95,35 +95,7 @@ func WOFF(text string, isBold bool) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	pinned, err := pinModified(subset.Write(), data)
-	if err != nil {
-		return nil, err
-	}
-	return wrapWOFF(pinned)
-}
-
-// tableOffset returns the directory record position, offset, and length of
-// an SFNT table.
-func tableOffset(font []byte, tag string) (int, int, int, error) {
-	if len(font) < 12 {
-		return 0, 0, 0, fmt.Errorf("font too short")
-	}
-	numTables := int(binary.BigEndian.Uint16(font[4:]))
-	for i := 0; i < numTables; i++ {
-		record := 12 + 16*i
-		if record+16 > len(font) {
-			break
-		}
-		if string(font[record:record+4]) == tag {
-			offset := int(binary.BigEndian.Uint32(font[record+8:]))
-			length := int(binary.BigEndian.Uint32(font[record+12:]))
-			if offset+length > len(font) {
-				return 0, 0, 0, fmt.Errorf("%s table out of range", tag)
-			}
-			return record, offset, length, nil
-		}
-	}
-	return 0, 0, 0, fmt.Errorf("font has no %s table", tag)
+	return wrapWOFF(subset.Tables)
 }
 
 func checksum(data []byte) uint32 {
@@ -136,88 +108,72 @@ func checksum(data []byte) uint32 {
 	return sum
 }
 
-// pinModified replaces the modification date that the subsetter stamps with
-// the current time with the original font's date, keeping output
-// reproducible, and recomputes the checksums that cover it.
-func pinModified(subset, original []byte) ([]byte, error) {
-	_, origHead, _, err := tableOffset(original, "head")
-	if err != nil {
-		return nil, err
-	}
-	record, head, length, err := tableOffset(subset, "head")
-	if err != nil {
-		return nil, err
-	}
-	if length < 36 {
+// Serialize the subset tables directly. SFNT.Write reads the clock to
+// replace the original modification date, which we need to preserve.
+func wrapWOFF(tables map[string][]byte) ([]byte, error) {
+	tags := slices.Sorted(maps.Keys(tables))
+	numTables := len(tags)
+	head := bytes.Clone(tables["head"])
+	if len(head) < 36 {
 		return nil, fmt.Errorf("head table too short")
 	}
-	out := append([]byte(nil), subset...)
-	copy(out[head+28:head+36], original[origHead+28:origHead+36])
-	binary.BigEndian.PutUint32(out[head+8:], 0)
-	binary.BigEndian.PutUint32(out[record+4:], checksum(out[head:head+length]))
-	binary.BigEndian.PutUint32(out[head+8:], 0xB1B0AFBA-checksum(out))
-	return out, nil
-}
+	clear(head[8:12])
+	tables["head"] = head
 
-// wrapWOFF converts an SFNT font to WOFF 1.0 with zlib-compressed tables.
-func wrapWOFF(sfnt []byte) ([]byte, error) {
-	if len(sfnt) < 12 {
-		return nil, fmt.Errorf("font too short")
-	}
-	numTables := int(binary.BigEndian.Uint16(sfnt[4:]))
-	type table struct {
-		tag, checksum, offset, length uint32
-		data                          []byte
-	}
-	tables := make([]table, numTables)
-	for i := range tables {
-		record := sfnt[12+16*i:]
-		t := table{
-			tag:      binary.BigEndian.Uint32(record[0:]),
-			checksum: binary.BigEndian.Uint32(record[4:]),
-			offset:   binary.BigEndian.Uint32(record[8:]),
-			length:   binary.BigEndian.Uint32(record[12:]),
-		}
-		if int(t.offset+t.length) > len(sfnt) {
-			return nil, fmt.Errorf("font table out of range")
-		}
-		t.data = sfnt[t.offset : t.offset+t.length]
-		tables[i] = t
-	}
-	sort.Slice(tables, func(i, j int) bool { return tables[i].tag < tables[j].tag })
-
+	// Compute checkSumAdjustment over the reconstructed TrueType directory
+	// and uncompressed tables before compressing the head table.
 	pad4 := func(n int) int { return (n + 3) &^ 3 }
+	sfnt := make([]byte, 12+16*numTables)
+	selector := bits.Len(uint(numTables)) - 1
+	searchRange := 16 << selector
+	binary.BigEndian.PutUint32(sfnt, 0x00010000)
+	binary.BigEndian.PutUint16(sfnt[4:], uint16(numTables))
+	binary.BigEndian.PutUint16(sfnt[6:], uint16(searchRange))
+	binary.BigEndian.PutUint16(sfnt[8:], uint16(selector))
+	binary.BigEndian.PutUint16(sfnt[10:], uint16(16*numTables-searchRange))
+	totalSFNT := len(sfnt)
+	var tableSum uint32
+	for i, tag := range tags {
+		data := tables[tag]
+		sum := checksum(data)
+		record := sfnt[12+16*i:]
+		copy(record, tag)
+		binary.BigEndian.PutUint32(record[4:], sum)
+		binary.BigEndian.PutUint32(record[8:], uint32(totalSFNT))
+		binary.BigEndian.PutUint32(record[12:], uint32(len(data)))
+		totalSFNT += pad4(len(data))
+		tableSum += sum
+	}
+	binary.BigEndian.PutUint32(head[8:], 0xB1B0AFBA-checksum(sfnt)-tableSum)
+
 	headerSize := 44 + 20*numTables
 	var body bytes.Buffer
 	directory := make([]byte, 20*numTables)
-	for i, t := range tables {
-		stored := t.data
+	for i, tag := range tags {
+		data := tables[tag]
+		stored := data
 		var compressed bytes.Buffer
 		writer, err := zlib.NewWriterLevel(&compressed, zlib.BestCompression)
 		if err != nil {
 			return nil, err
 		}
-		if _, err := writer.Write(t.data); err != nil {
+		if _, err := writer.Write(data); err != nil {
 			return nil, err
 		}
 		if err := writer.Close(); err != nil {
 			return nil, err
 		}
-		if compressed.Len() < len(t.data) {
+		if compressed.Len() < len(data) {
 			stored = compressed.Bytes()
 		}
 		entry := directory[20*i:]
-		binary.BigEndian.PutUint32(entry[0:], t.tag)
+		copy(entry, tag)
 		binary.BigEndian.PutUint32(entry[4:], uint32(headerSize+body.Len()))
 		binary.BigEndian.PutUint32(entry[8:], uint32(len(stored)))
-		binary.BigEndian.PutUint32(entry[12:], t.length)
-		binary.BigEndian.PutUint32(entry[16:], t.checksum)
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(data)))
+		copy(entry[16:20], sfnt[12+16*i+4:])
 		body.Write(stored)
 		body.Write(make([]byte, pad4(body.Len())-body.Len()))
-	}
-	totalSFNT := 12 + 16*numTables
-	for _, t := range tables {
-		totalSFNT += pad4(int(t.length))
 	}
 	header := make([]byte, 44)
 	copy(header[0:], "wOFF")

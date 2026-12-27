@@ -39,7 +39,7 @@ const (
 	AnchorEnd
 )
 
-// Shape is a Rect or a Text.
+// Shape is a Rect, a Text, or a pointer to either.
 type Shape interface{ isShape() }
 
 // Rect is a filled and optionally stroked rectangle.
@@ -70,6 +70,24 @@ type Text struct {
 
 func (Rect) isShape() {}
 func (Text) isShape() {}
+
+// Value dereferences shape pointers so renderers can switch on value types.
+// Nil pointers represent absent shapes.
+func Value(shape Shape) Shape {
+	switch s := shape.(type) {
+	case *Rect:
+		if s != nil {
+			return *s
+		}
+	case *Text:
+		if s != nil {
+			return *s
+		}
+	default:
+		return shape
+	}
+	return nil
+}
 
 // RoundedCorners returns the corners that Radius applies to.
 func (r Rect) RoundedCorners() Corners {
@@ -128,7 +146,7 @@ func (d *Document) At(t float64) []Shape {
 func (d *Document) Text(bold bool) string {
 	var all []byte
 	add := func(shape Shape) {
-		if text, ok := shape.(Text); ok {
+		if text, ok := Value(shape).(Text); ok {
 			for _, run := range text.Runs {
 				if run.Bold == bold {
 					all = append(all, run.Text...)
@@ -148,7 +166,7 @@ func (d *Document) Text(bold bool) string {
 // Bounds returns the vertical extent of a shape. Text extends from its
 // baseline by the font's ascent and descent.
 func Bounds(shape Shape) (top, bottom float64) {
-	switch s := shape.(type) {
+	switch s := Value(shape).(type) {
 	case Rect:
 		return s.Y, s.Y + s.H
 	case Text:
@@ -159,7 +177,7 @@ func Bounds(shape Shape) (top, bottom float64) {
 
 // Shift returns the shape moved by dx and dy.
 func Shift(shape Shape, dx, dy float64) Shape {
-	switch s := shape.(type) {
+	switch s := Value(shape).(type) {
 	case Rect:
 		s.X += dx
 		s.Y += dy

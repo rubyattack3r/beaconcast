@@ -112,6 +112,12 @@ All three commands accept [`--theme`](docs/console.md#themes) and
 for timing, session fields, and limits, and the [event reference](docs/console.md#events)
 for how each event appears in the console.
 
+Choose separate files for the scene and each output. The CLI checks file
+identity before writing, including links and names your filesystem treats as equivalent.
+
+`frame` defaults to the last instant before the loop repeats (`--at -1`). Otherwise,
+use a finite time in seconds from zero up to, but excluding, the loop duration.
+
 ## Go library
 
 Use `beaconcast.Load` to load and lay out a scene. An empty

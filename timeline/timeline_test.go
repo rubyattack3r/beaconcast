@@ -67,3 +67,40 @@ input = "ab"
 		t.Fatalf("speed 2 durations: %v vs %v", a.Duration, b.Duration)
 	}
 }
+
+func TestDurationOnlyCountsGapsBetweenCommands(t *testing.T) {
+	const settings = "[timing]\nstart=0\ntype_interval=0\nafter_typing=0\nhold=1\nspeed=2\n"
+	const command = "[[command]]\ninput='a'\n"
+	for _, tc := range []struct {
+		between, commands string
+		want              float64
+	}{
+		{"1e20", command, 0.5},
+		{"1199", command + command, 600},
+	} {
+		sc, err := scene.Parse(settings + "between=" + tc.between + "\n" + tc.commands)
+		if err != nil {
+			t.Error(err)
+		} else if got := Build(sc).Duration; got != tc.want {
+			t.Errorf("duration = %v, want %v", got, tc.want)
+		}
+	}
+	if _, err := scene.Parse(settings + "between=1200\n" + command + command); err == nil {
+		t.Error("accepted a loop longer than 600 seconds")
+	}
+}
+
+func TestDecimalLoopLimit(t *testing.T) {
+	const input = "[timing]\nstart=50.84\nspeed=0.1\ntype_interval=0\nbetween=0\nhold="
+	const command = "\n[[command]]\ninput='a'"
+	sc, err := scene.Parse(input + "8.71" + command)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := Build(sc).Duration; got != 600 {
+		t.Fatalf("duration = %.17g", got)
+	}
+	if _, err := scene.Parse(input + "8.71000001" + command); err == nil {
+		t.Error("accepted overlong loop")
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"html"
+	"math"
 	"strconv"
 	"strings"
 
@@ -15,14 +16,7 @@ import (
 const fontStack = "BeaconcastMono, 'JetBrains Mono', monospace"
 
 func num(v float64) string {
-	return strconv.FormatFloat(float64(int64(v*100+copySign(0.5, v)))/100, 'f', -1, 64)
-}
-
-func copySign(magnitude, sign float64) float64 {
-	if sign < 0 {
-		return -magnitude
-	}
-	return magnitude
+	return strconv.FormatFloat(float64(int64(v*100+math.Copysign(0.5, v)))/100, 'f', -1, 64)
 }
 
 func rectSVG(r draw.Rect) string {
@@ -99,7 +93,7 @@ func textSVG(t draw.Text) string {
 }
 
 func shapeSVG(shape draw.Shape) string {
-	switch s := shape.(type) {
+	switch s := draw.Value(shape).(type) {
 	case draw.Rect:
 		return rectSVG(s)
 	case draw.Text:
@@ -135,6 +129,10 @@ func fontFaces(doc *draw.Document) (string, error) {
 	return b.String(), nil
 }
 
+// MaxBlinkTransitions bounds half-second opacity changes across distinct
+// SVG animations. A 600-second scene needs at most two per second.
+const MaxBlinkTransitions = 1200
+
 // SVG renders the document as an animated SVG. Each timed element gets a CSS
 // animation that shows it during its window once per loop.
 func SVG(doc *draw.Document) ([]byte, error) {
@@ -142,37 +140,59 @@ func SVG(doc *draw.Document) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	type window struct{ start, end string }
+	type window struct {
+		start, end float64
+		blink      bool
+	}
+	duration := strconv.FormatFloat(doc.Duration, 'f', -1, 64)
 	names := map[window]string{}
+	remaining := MaxBlinkTransitions
 	var rules, body strings.Builder
 	percent := func(t float64) string {
-		return strconv.FormatFloat(float64(int64(t/doc.Duration*100000+0.5))/1000, 'f', -1, 64)
+		return strconv.FormatFloat(t/doc.Duration*100, 'f', -1, 64)
 	}
 	for _, element := range doc.Timed {
-		svg := shapeSVG(element.Shape)
-		if element.Blink {
-			svg = `<g class="blink">` + svg + "</g>"
+		start, end := max(0, element.Start), min(element.End, doc.Duration)
+		if !(start < end) {
+			continue
 		}
-		if element.Start <= 0 && element.End >= doc.Duration {
+		svg := shapeSVG(element.Shape)
+		if !element.Blink && start == 0 && end == doc.Duration {
 			body.WriteString(svg + "\n")
 			continue
 		}
-		w := window{percent(element.Start), percent(element.End)}
+		w := window{element.Start, end, element.Blink}
 		name, ok := names[w]
 		if !ok {
 			name = "k" + strconv.Itoa(len(names))
 			names[w] = name
 			fmt.Fprintf(&rules, "@keyframes %s{", name)
-			if element.Start > 0 {
+			if start > 0 {
 				rules.WriteString("0%{opacity:0}")
 			}
-			fmt.Fprintf(&rules, "%s%%{opacity:1}", w.start)
-			if element.End < doc.Duration {
-				fmt.Fprintf(&rules, "%s%%{opacity:0}100%%{opacity:0}", w.end)
+			opacity := 1
+			if w.blink && !element.Visible(start) {
+				opacity = 0
+			}
+			fmt.Fprintf(&rules, "%s%%{opacity:%d}", percent(start), opacity)
+			if w.blink {
+				// Keep the original phase when clipping a window at time zero.
+				first := start + (0.5 - math.Mod(start-w.start, 0.5))
+				for at := first; at < end; at += 0.5 {
+					if remaining == 0 {
+						return nil, fmt.Errorf("SVG exceeds the limit of %d blink transitions", MaxBlinkTransitions)
+					}
+					remaining--
+					opacity = 1 - opacity
+					fmt.Fprintf(&rules, "%s%%{opacity:%d}", percent(at), opacity)
+				}
+			}
+			if end < doc.Duration {
+				fmt.Fprintf(&rules, "%s%%{opacity:0}100%%{opacity:0}", percent(w.end))
 			} else {
 				rules.WriteString("100%{opacity:1}")
 			}
-			fmt.Fprintf(&rules, "}.%s{opacity:0;animation:%s %ss step-end infinite}", name, name, num(doc.Duration))
+			fmt.Fprintf(&rules, "}.%s{opacity:0;animation:%s %ss step-end infinite}", name, name, duration)
 		}
 		fmt.Fprintf(&body, "<g class=\"%s\">%s</g>\n", name, svg)
 	}
@@ -180,7 +200,6 @@ func SVG(doc *draw.Document) ([]byte, error) {
 	var out strings.Builder
 	out.WriteString(header(doc) + "\n<style>")
 	out.WriteString(faces)
-	out.WriteString("@keyframes blink{0%{opacity:1}50%{opacity:0}}.blink{animation:blink 1s step-end infinite}")
 	out.WriteString(rules.String())
 	out.WriteString("</style>\n")
 	for _, shape := range doc.Static {

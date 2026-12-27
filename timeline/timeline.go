@@ -28,9 +28,12 @@ func Build(sc *scene.Scene) *Timeline {
 	}
 	timing := sc.Timing
 	start, typeInterval, afterTyping := timing.Start/speed, timing.TypeInterval/speed, timing.AfterTyping/speed
-	between, hold := timing.Between/speed, timing.Hold/speed
+	between := timing.Between / speed
 	t := start
-	for _, command := range sc.Commands {
+	for i, command := range sc.Commands {
+		if i > 0 {
+			t += between
+		}
 		c := Command{TypeStart: t}
 		runes := []rune(command.Input)
 		for i := range runes {
@@ -49,8 +52,8 @@ func Build(sc *scene.Scene) *Timeline {
 			}
 		}
 		tl.Commands = append(tl.Commands, c)
-		t = c.Done + between
+		t = c.Done
 	}
-	tl.Duration = t - between + hold
+	tl.Duration = timing.LoopDuration(t)
 	return tl
 }

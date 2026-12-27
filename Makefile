@@ -21,7 +21,8 @@ vulncheck:
 	govulncheck ./...
 
 fmt-check:
-	@test -z "$$(gofmt -l .)" || { gofmt -l .; exit 1; }
+	@files=$$(gofmt -l .) || exit 1; \
+	test -z "$$files" || { printf '%s\n' "$$files"; exit 1; }
 
 # Copy the license texts of linked dependencies into licenses/.
 licenses:
@@ -33,7 +34,6 @@ licenses-check:
 
 check: fmt-check vet lint licenses-check test build
 
-# Regenerate the example renders in examples/.
 examples: build
 	set -e; for theme in beacon havoc-pro; do \
 		for mode in dark light; do \

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/png"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,26 +15,20 @@ import (
 	"github.com/rubyattack3r/beaconcast/draw"
 	"github.com/rubyattack3r/beaconcast/render"
 	"github.com/rubyattack3r/beaconcast/scene"
-	"github.com/rubyattack3r/beaconcast/timeline"
 	"github.com/spf13/cobra"
 )
 
-// Application configures the CLI.
-type Application struct {
-	Version string
-}
-
 // New returns the root beaconcast command.
-func New(application Application) *cobra.Command {
-	if application.Version == "" {
-		application.Version = "dev"
+func New(version string) *cobra.Command {
+	if version == "" {
+		version = "dev"
 	}
 	root := &cobra.Command{
 		Use:           "beaconcast",
 		Short:         "Render scripted console demos as animated SVG and GIF",
 		SilenceErrors: true,
 		SilenceUsage:  true,
-		Version:       application.Version,
+		Version:       version,
 		Args:          cobra.NoArgs,
 		RunE: func(command *cobra.Command, _ []string) error {
 			return command.Help()
@@ -46,7 +41,6 @@ func New(application Application) *cobra.Command {
 	return root
 }
 
-// backgroundFor returns the --background color or the document's own.
 func (flags *layoutFlags) backgroundFor(doc *draw.Document) draw.Color {
 	if flags.background != "" {
 		return draw.Color(flags.background)
@@ -54,7 +48,6 @@ func (flags *layoutFlags) backgroundFor(doc *draw.Document) draw.Color {
 	return doc.Background
 }
 
-// layoutFlags are shared by commands that lay out a scene.
 type layoutFlags struct {
 	overrides  beaconcast.Overrides
 	background string
@@ -91,26 +84,22 @@ func newRenderCommand() *cobra.Command {
 			if gifPath == "" {
 				gifPath = stem + ".gif"
 			}
-			output := command.OutOrStdout()
+			var outputs []outputFile
 			if svgPath != "-" {
 				data, err := render.SVG(doc)
 				if err != nil {
 					return err
 				}
-				if err := writeFile(output, svgPath, data); err != nil {
-					return err
-				}
+				outputs = append(outputs, outputFile{svgPath, data})
 			}
 			if gifPath != "-" {
 				var buffer bytes.Buffer
 				if err := render.GIF(&buffer, doc, fps, flags.backgroundFor(doc)); err != nil {
 					return err
 				}
-				if err := writeFile(output, gifPath, buffer.Bytes()); err != nil {
-					return err
-				}
+				outputs = append(outputs, outputFile{gifPath, buffer.Bytes()})
 			}
-			return nil
+			return writeOutputs(command.OutOrStdout(), path, outputs...)
 		},
 	}
 	flags.register(command)
@@ -134,12 +123,12 @@ func newFrameCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			t := at
-			if t < 0 {
-				t = doc.Duration - 0.01
-			}
-			if t > doc.Duration {
-				return fmt.Errorf("--at %.2f is past the end of the %.2fs loop", t, doc.Duration)
+			t := math.Nextafter(doc.Duration, 0)
+			if at != -1 {
+				if !(at >= 0 && at < doc.Duration) {
+					return fmt.Errorf("--at must be -1 or between 0 and %gs (exclusive end)", doc.Duration)
+				}
+				t = at
 			}
 			if outputPath == "" {
 				outputPath = strings.TrimSuffix(path, filepath.Ext(path)) + ".png"
@@ -160,7 +149,7 @@ func newFrameCommand() *cobra.Command {
 				}
 				data = buffer.Bytes()
 			}
-			return writeFile(command.OutOrStdout(), outputPath, data)
+			return writeOutputs(command.OutOrStdout(), path, outputFile{outputPath, data})
 		},
 	}
 	flags.register(command)
@@ -199,7 +188,7 @@ func newSceneValidateCommand() *cobra.Command {
 				events += len(c.Events)
 			}
 			_, err = fmt.Fprintf(command.OutOrStdout(), "%s: %d commands, %d events, %.1fs loop, %.0fx%.0f\n",
-				path, len(sc.Commands), events, timeline.Build(sc).Duration, doc.Width, doc.Height)
+				path, len(sc.Commands), events, doc.Duration, doc.Width, doc.Height)
 			return err
 		},
 	}
@@ -207,10 +196,64 @@ func newSceneValidateCommand() *cobra.Command {
 	return command
 }
 
-func writeFile(output io.Writer, path string, data []byte) error {
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+type outputFile struct {
+	path string
+	data []byte
+}
+
+// Open without truncating so the filesystem resolves aliases before we
+// compare identities. Write through those same handles after all checks.
+func writeOutputs(w io.Writer, scenePath string, outputs ...outputFile) error {
+	input, err := os.Stat(scenePath)
+	if err != nil {
 		return err
 	}
-	_, err := fmt.Fprintf(output, "%s\t%d bytes\n", path, len(data))
-	return err
+	seen := []os.FileInfo{input}
+	files := make([]*os.File, len(outputs))
+	for i, out := range outputs {
+		f, err := os.OpenFile(out.path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		created := err == nil
+		if os.IsExist(err) {
+			f, err = os.OpenFile(out.path, os.O_WRONLY, 0)
+		}
+		if err != nil {
+			return err
+		}
+		files[i] = f
+		defer func() {
+			if files[i] != nil {
+				_ = f.Close()
+				if created {
+					_ = os.Remove(out.path)
+				}
+			}
+		}()
+		info, err := f.Stat()
+		if err != nil {
+			return err
+		}
+		for _, other := range seen {
+			if os.SameFile(info, other) {
+				return fmt.Errorf("output %q must differ from the scene and other outputs", out.path)
+			}
+		}
+		seen = append(seen, info)
+	}
+	for i, f := range files {
+		if err := f.Truncate(0); err != nil {
+			return err
+		}
+		n, err := f.Write(outputs[i].data)
+		if err != nil {
+			return err
+		}
+		if err := f.Close(); err != nil {
+			return err
+		}
+		files[i] = nil
+		if _, err := fmt.Fprintf(w, "%s\t%d bytes\n", outputs[i].path, n); err != nil {
+			return err
+		}
+	}
+	return nil
 }

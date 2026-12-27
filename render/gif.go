@@ -32,8 +32,16 @@ func GIF(w io.Writer, doc *draw.Document, fps int, background draw.Color) error 
 	if fps < 1 || fps > MaxFPS {
 		return fmt.Errorf("frame rate must be between 1 and %d", MaxFPS)
 	}
-	if frames := doc.Duration * float64(fps); frames > MaxFrames {
-		return fmt.Errorf("GIF would need %.0f frames; the limit is %d (lower the frame rate)", frames, MaxFrames)
+	// Snap roundoff before both the limit check and frame allocation.
+	samples := doc.Duration * float64(fps)
+	if n := math.Round(samples); n > 0 && math.Abs(samples-n) <= 1e-9 {
+		samples = n
+	}
+	if !(samples > 0) {
+		return fmt.Errorf("GIF duration must be positive")
+	}
+	if samples > MaxFrames {
+		return fmt.Errorf("GIF would need %.0f frames; the limit is %d (lower the frame rate)", math.Ceil(samples), MaxFrames)
 	}
 	base, err := newCanvas(doc, background)
 	if err != nil {
@@ -48,10 +56,11 @@ func GIF(w io.Writer, doc *draw.Document, fps int, background draw.Color) error 
 	var frames []gifFrame
 	var previous *image.RGBA
 	histogram := map[color.RGBA]int{}
-	count := int(math.Ceil(doc.Duration * float64(fps)))
+	count := int(math.Ceil(samples))
 	for i := 0; i < count; i++ {
 		t := float64(i) / float64(fps)
-		canvas := &rasterizer{img: cloneRGBA(base.img)}
+		canvas := *base
+		canvas.img = cloneRGBA(base.img)
 		for _, element := range doc.Timed {
 			if element.Visible(t) {
 				if err := canvas.draw(element.Shape); err != nil {

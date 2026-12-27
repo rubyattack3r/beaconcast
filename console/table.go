@@ -61,7 +61,7 @@ func sessionColumns(s scene.Session, havoc bool) []column {
 		if havoc {
 			minimum = 80
 		}
-		width := max(minimum, textWidth(heading, csSmall)+24, textWidth(value, csSmall)+24)
+		width := max(minimum, draw.TextWidth(heading, csSmall)+24, draw.TextWidth(value, csSmall)+24)
 		if key == "last" {
 			value = ""
 		}

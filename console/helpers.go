@@ -41,7 +41,7 @@ func maxHeight(sc *scene.Scene) float64 {
 // scroll keeps the newest content inside the view [viewTop, viewTop+height).
 // Elements are laid out from viewTop as if the view were unbounded; whenever
 // visible content extends below the view, everything moves up by the
-// overflow, rounded up to a multiple of step when step is positive. Each
+// overflow, rounded up to a multiple of the positive line height step. Each
 // element is repeated for every scroll position it is visible in, and copies
 // that fall completely outside the view are dropped. With step set to the
 // line height, lines are always either fully in view or gone.
@@ -58,7 +58,7 @@ func scroll(elements []draw.Element, viewTop, height, step, duration float64) []
 		if i+1 < len(times) {
 			end = min(end, times[i+1])
 		}
-		if end <= t || t >= duration {
+		if end <= t {
 			continue
 		}
 		extent := viewTop
@@ -69,9 +69,7 @@ func scroll(elements []draw.Element, viewTop, height, step, duration float64) []
 			}
 		}
 		offset := max(0, extent-(viewTop+height))
-		if step > 0 && offset > 0 {
-			offset = math.Ceil(offset/step-1e-9) * step
-		}
+		offset = math.Ceil(offset/step-1e-9) * step
 		if n := len(windows); n > 0 && windows[n-1].offset == offset {
 			windows[n-1].end = end
 			continue
@@ -94,8 +92,6 @@ func scroll(elements []draw.Element, viewTop, height, step, duration float64) []
 	}
 	return out
 }
-
-func textWidth(text string, size float64) float64 { return draw.TextWidth(text, size) }
 
 func run(text string, color draw.Color) draw.Run { return draw.Run{Text: text, Color: color} }
 
@@ -161,10 +157,7 @@ func lastCheckin(tl *timeline.Timeline, x, y, size float64, anchor draw.Anchor, 
 	for i := 0; i+1 < len(checkins); i++ {
 		from, until := checkins[i], checkins[i+1]
 		for second := 0; from+float64(second) < until; second++ {
-			end := from + float64(second+1)
-			if end > until {
-				end = until
-			}
+			end := min(from+float64(second+1), until)
 			elements = append(elements, draw.Element{
 				Shape: draw.Text{X: x, Y: y, Size: size, Anchor: anchor, Runs: []draw.Run{run(format(second), color)}},
 				Start: from + float64(second), End: end,
