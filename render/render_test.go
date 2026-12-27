@@ -22,15 +22,20 @@ import (
 
 var update = flag.Bool("update", false, "rewrite golden frames in testdata")
 
-var modes = []string{scene.ModeDark, scene.ModeLight}
+var styles = []struct{ name, theme, mode string }{
+	{"dark", scene.ThemeBeacon, scene.ModeDark},
+	{"light", scene.ThemeBeacon, scene.ModeLight},
+	{"havoc-pro-dark", scene.ThemeHavocPro, scene.ModeDark},
+	{"havoc-pro-light", scene.ThemeHavocPro, scene.ModeLight},
+}
 
-func example(t *testing.T, mode string) *bdraw.Document {
+func example(t *testing.T, theme, mode string) *bdraw.Document {
 	t.Helper()
 	sc, err := scene.Load("../examples/situational-awareness.toml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	sc.Mode = mode
+	sc.Theme, sc.Mode = theme, mode
 	doc, err := console.Build(sc)
 	if err != nil {
 		t.Fatal(err)
@@ -39,8 +44,9 @@ func example(t *testing.T, mode string) *bdraw.Document {
 }
 
 func TestSVGIsDeterministicXML(t *testing.T) {
-	for _, name := range modes {
-		doc := example(t, name)
+	for _, style := range styles {
+		name := style.name
+		doc := example(t, style.theme, style.mode)
 		first, err := SVG(doc)
 		if err != nil {
 			t.Fatal(err)
@@ -66,11 +72,19 @@ func TestSVGIsDeterministicXML(t *testing.T) {
 // TestGIFMatchesFrames replays the GIF and compares every frame with a
 // directly rendered frame at the same time.
 func TestGIFMatchesFrames(t *testing.T) {
-	for _, name := range modes {
-		doc := example(t, name)
+	for _, style := range styles {
+		name := style.name
+		doc := example(t, style.theme, style.mode)
 		var buffer bytes.Buffer
 		if err := GIF(&buffer, doc, 12, doc.Background); err != nil {
 			t.Fatal(err)
+		}
+		var repeat bytes.Buffer
+		if err := GIF(&repeat, doc, 12, doc.Background); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(buffer.Bytes(), repeat.Bytes()) {
+			t.Errorf("%s: GIF output differs between runs", name)
 		}
 		decoded, err := gif.DecodeAll(&buffer)
 		if err != nil {
@@ -118,12 +132,13 @@ func mismatch(a, b *image.RGBA) float64 {
 // TestGoldenFrames compares rendered frames with reviewed snapshots.
 // Regenerate them with: go test ./render -update
 func TestGoldenFrames(t *testing.T) {
-	for _, name := range modes {
-		doc := example(t, name)
+	for _, style := range styles {
+		name := style.name
+		doc := example(t, style.theme, style.mode)
 		moments := []struct {
 			label string
 			at    float64
-		}{{"typing", 2.2}, {"middle", doc.Duration / 2}, {"end", doc.Duration - 0.05}}
+		}{{"typing", 1.12}, {"middle", doc.Duration / 2}, {"end", doc.Duration - 0.05}}
 		for _, moment := range moments {
 			got, err := Frame(doc, moment.at, doc.Background)
 			if err != nil {

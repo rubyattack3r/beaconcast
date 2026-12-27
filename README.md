@@ -1,20 +1,33 @@
 # Beaconcast
 
-Beaconcast turns a short TOML script into an animated Cobalt Strike Beacon
-console for your README, release notes, or slides. You describe the commands
-an operator types and what Beacon returns; Beaconcast renders the client's
-session table, Beacon tab, console, status bar, and input line as an animated
-SVG and a GIF, with commands typed out and output arriving on check-in.
+Beaconcast renders scripted console demos as animated SVGs and looping GIFs.
+Write the commands and responses in TOML. Rendering happens offline and
+never executes the commands.
+
+## Console themes
+
+Both themes render the [same scene](examples/situational-awareness.toml)
+and follow your GitHub color scheme. The scene recreates the output of TrustedSec's
+[Situational Awareness BOFs](https://github.com/trustedsec/CS-Situational-Awareness-BOF)
+on a fictional host.
+
+### Cobalt Strike (default)
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="examples/situational-awareness-light.svg">
-  <img alt="Situational Awareness BOFs in an animated Beacon console" src="examples/situational-awareness-dark.svg">
+  <img alt="Cobalt Strike theme with an Event Log tab and a beacon prompt" src="examples/situational-awareness-dark.svg">
 </picture>
 
-This example runs `uptime`, `ipconfig`, and `arp` from TrustedSec's
-[Situational Awareness BOFs](https://github.com/trustedsec/CS-Situational-Awareness-BOF),
-using their real task messages and output formats on a made-up host. It
-switches between dark and light with your GitHub color scheme.
+[Dark](examples/situational-awareness-dark.svg) · [Light](examples/situational-awareness-light.svg)
+
+### Havoc Professional
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="examples/situational-awareness-havoc-pro-light.svg">
+  <img alt="Havoc Professional theme with a centered session table and timestamped output" src="examples/situational-awareness-havoc-pro-dark.svg">
+</picture>
+
+[Dark](examples/situational-awareness-havoc-pro-dark.svg) · [Light](examples/situational-awareness-havoc-pro-light.svg)
 
 ## Install
 
@@ -22,16 +35,17 @@ switches between dark and light with your GitHub color scheme.
 go install github.com/rubyattack3r/beaconcast/cmd/beaconcast@latest
 ```
 
-Or run it without installing, through Nix or Docker:
+To try the CLI with Nix, run `nix run github:rubyattack3r/beaconcast -- --help`.
+For Docker, build the image and check the CLI help.
 
 ```bash
-nix run github:rubyattack3r/beaconcast -- --help
 docker build -t beaconcast https://github.com/rubyattack3r/beaconcast.git
+docker run --rm beaconcast --help
 ```
 
 ## Quick start
 
-Write a scene, `demo.toml`:
+Save this scene as `demo.toml`.
 
 ```toml
 [session]
@@ -57,81 +71,85 @@ input = "whoami"
   text = 'contoso\alice'
 ```
 
-Render it in both color modes:
+Render the scene with the default Cobalt Strike theme. To compare it with
+Havoc Professional in light mode, give the second render its own filenames.
 
 ```bash
-beaconcast render --svg demo-dark.svg --gif demo-dark.gif demo.toml
-beaconcast render --mode light --svg demo-light.svg --gif demo-light.gif demo.toml
+beaconcast render demo.toml
+beaconcast render --theme havoc-pro --mode light --svg havoc.svg --gif havoc.gif demo.toml
 ```
 
-Then show the version that matches each reader's GitHub theme:
+## Embed in a README
+
+The first command above writes `demo.svg` and `demo.gif`. Generate a light
+SVG of the same scene so GitHub can switch with the reader’s color scheme.
+
+```bash
+beaconcast render --mode light --svg demo-light.svg --gif - demo.toml
+```
+
+Add this HTML to your README.
 
 ```html
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="demo-light.svg">
-  <img alt="Demo of my BOF in a Beacon console" src="demo-dark.svg">
+  <img alt="Animated console showing the sample command and its output" src="demo.svg">
 </picture>
 ```
 
-Use the GIF where animated SVG is not shown, such as some chat apps and slide
-tools.
-
-## Writing scenes
-
-Each command lists events, timed in seconds after the command is entered:
-`task`, `checkin`, `output`, `info`, and `error`. Each becomes the lines the
-client prints for it; [the console](docs/console.md#events) shows exactly
-what each prints. Scenes can also set the session table's values and columns,
-the window height before the console scrolls, and the typing speed; see
-[the scene format](docs/scene-format.md) for every key.
+Use the GIF in apps that lack animated SVG support.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `beaconcast render SCENE.toml` | Write an animated SVG and a GIF beside the scene; `--svg` and `--gif` choose paths, and `-` skips one |
+| `beaconcast render SCENE.toml` | Write animated SVG and GIF files beside the scene. Set `--svg` or `--gif` to a path or `-` to skip that output. |
 | `beaconcast frame SCENE.toml` | Write one still frame as PNG or SVG, with `--at SECONDS` and `-o PATH` |
 | `beaconcast scene validate SCENE.toml` | Check a scene without rendering it and print its length and size |
 
-`--mode light` renders the light mode with any of them.
+All three commands accept [`--theme`](docs/console.md#themes) and
+[`--mode`](docs/console.md#color-modes). See the [scene format](docs/scene-format.md)
+for timing, session fields, and limits, and the [event reference](docs/console.md#events)
+for how each event appears in the console.
 
 ## Go library
 
-The CLI is a thin layer over public packages, so you can render from Go:
+Use `beaconcast.Load` to load and lay out a scene. An empty
+`beaconcast.Overrides{}` keeps the settings from the file.
 
 ```go
 package main
 
 import (
-    "bytes"
-    "os"
+	"bytes"
+	"log"
+	"os"
 
-    "github.com/rubyattack3r/beaconcast/console"
-    "github.com/rubyattack3r/beaconcast/render"
-    "github.com/rubyattack3r/beaconcast/scene"
+	"github.com/rubyattack3r/beaconcast"
+	"github.com/rubyattack3r/beaconcast/render"
 )
 
 func main() {
-    sc, err := scene.Load("demo.toml")
-    if err != nil {
-        panic(err)
-    }
-    sc.Mode = scene.ModeLight
-    doc, err := console.Build(sc)
-    if err != nil {
-        panic(err)
-    }
-    svg, err := render.SVG(doc)
-    if err != nil {
-        panic(err)
-    }
-    os.WriteFile("demo.svg", svg, 0o644)
+	doc, err := beaconcast.Load("demo.toml", beaconcast.Overrides{})
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    var gif bytes.Buffer
-    if err := render.GIF(&gif, doc, 12, doc.Background); err != nil {
-        panic(err)
-    }
-    os.WriteFile("demo.gif", gif.Bytes(), 0o644)
+	svg, err := render.SVG(doc)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("demo.svg", svg, 0o644); err != nil {
+		log.Fatal(err)
+	}
+
+	var gif bytes.Buffer
+	if err := render.GIF(&gif, doc, 12, doc.Background); err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("demo.gif", gif.Bytes(), 0o644); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 

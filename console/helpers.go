@@ -1,5 +1,5 @@
 // Package console lays out a scene as an animated client window: a session
-// table, a tab strip, the Beacon console, a status bar, and the beacon> input
+// table, a tab strip, the console, a status bar, and the command input
 // line.
 package console
 
@@ -134,15 +134,21 @@ func (in input) typing(command string, c timeline.Command) []draw.Element {
 	return elements
 }
 
-// idle returns blinking cursors for the time the input line is empty.
-func (in input) idle(tl *timeline.Timeline) []draw.Element {
+// idleInput shows a cursor or placeholder only while the input is empty.
+func idleInput(tl *timeline.Timeline, idle draw.Element) []draw.Element {
 	var elements []draw.Element
-	from := 0.0
 	for _, c := range tl.Commands {
-		elements = append(elements, draw.Element{Shape: in.Cursor(in.X), Start: from, End: c.TypeStart, Blink: true})
-		from = c.Enter
+		idle.End = c.TypeStart
+		if idle.End > idle.Start {
+			elements = append(elements, idle)
+		}
+		idle.Start = c.Enter
 	}
-	return append(elements, draw.Element{Shape: in.Cursor(in.X), Start: from, End: tl.Duration, Blink: true})
+	idle.End = tl.Duration
+	if idle.End > idle.Start {
+		elements = append(elements, idle)
+	}
+	return elements
 }
 
 // lastCheckin returns a counter of the time since the last check-in, drawn

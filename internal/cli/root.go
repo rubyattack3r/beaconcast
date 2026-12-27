@@ -30,7 +30,7 @@ func New(application Application) *cobra.Command {
 	}
 	root := &cobra.Command{
 		Use:           "beaconcast",
-		Short:         "Render scripted Beacon console demos as animated SVG and GIF",
+		Short:         "Render scripted console demos as animated SVG and GIF",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Version:       application.Version,
@@ -62,11 +62,12 @@ type layoutFlags struct {
 
 func (flags *layoutFlags) register(command *cobra.Command) {
 	registerOverrides(command, &flags.overrides)
-	command.Flags().StringVar(&flags.background, "background", "", "color behind the rounded window corners in raster output (default: the mode's page color)")
+	command.Flags().StringVar(&flags.background, "background", "", "corner background color for PNG or GIF (defaults to the theme and mode)")
 }
 
 func registerOverrides(command *cobra.Command, overrides *beaconcast.Overrides) {
-	command.Flags().StringVar(&overrides.Mode, "mode", "", "color mode, dark or light, overriding the scene's mode")
+	command.Flags().StringVar(&overrides.Theme, "theme", "", "override the scene theme (beacon or havoc-pro)")
+	command.Flags().StringVar(&overrides.Mode, "mode", "", "override the scene color mode (dark or light)")
 }
 
 func newRenderCommand() *cobra.Command {
@@ -163,7 +164,7 @@ func newFrameCommand() *cobra.Command {
 		},
 	}
 	flags.register(command)
-	command.Flags().Float64Var(&at, "at", -1, "time in seconds (default: the final frame)")
+	command.Flags().Float64Var(&at, "at", -1, "time in seconds (-1 selects the final frame)")
 	command.Flags().StringVarP(&outputPath, "output", "o", "", "output path; .svg writes a still SVG (default: SCENE.png)")
 	return command
 }
@@ -178,7 +179,7 @@ func newSceneValidateCommand() *cobra.Command {
 	var overrides beaconcast.Overrides
 	command := &cobra.Command{
 		Use:   "validate SCENE.toml",
-		Short: "Check a scene file and that its layout fits the limits",
+		Short: "Validate a scene and check its layout dimensions",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(command *cobra.Command, arguments []string) error {
 			path := arguments[0]

@@ -13,6 +13,7 @@ internal = "10.10.10.20"
 listener = "https"
 user = "alice"
 computer = "WKS01"
+extra = { domain = "contoso.lab", system = "Windows 10", session_id = "KN-00000001-00000002" }
 process = "rundll32.exe"
 pid = 4120
 arch = "x64"

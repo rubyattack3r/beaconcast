@@ -5,6 +5,16 @@ is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Added the `havoc-pro` console theme in dark and light modes. Select it
+  with `--theme havoc-pro` or `theme = "havoc-pro"` in a scene.
+
+### Fixed
+
+- Long window titles, session tabs, and status text now widen the image
+  to avoid clipping and overlap with the check-in counter.
+
 ### Security
 
 - Updated Go to 1.26.12 and Brotli to 1.2.8 to pick up security fixes.

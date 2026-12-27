@@ -22,6 +22,9 @@ archives:
       - THIRD_PARTY_NOTICES.md
       - internal/fonts/OFL.txt
       - licenses/**/*
+      - docs/*.md
+      - examples/*.toml
+      - examples/*.svg
 
 checksum:
   name_template: checksums.txt

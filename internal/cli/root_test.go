@@ -110,3 +110,40 @@ func TestUnknownMode(t *testing.T) {
 		t.Fatalf("expected mode error, got %v", err)
 	}
 }
+
+func TestThemeFlag(t *testing.T) {
+	path := writeScene(t)
+	for _, args := range [][]string{{"render", "--gif", "-", "--svg", "-"}, {"frame"}, {"scene", "validate"}} {
+		if _, err := execute(t, append(args, "--theme", "havoc-pro", path)...); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := execute(t, append(args, "--theme", "unknown", path)...); err == nil || !strings.Contains(err.Error(), "theme") {
+			t.Fatalf("expected theme error, got %v", err)
+		}
+	}
+}
+
+func TestThemeOverrideChangesFrame(t *testing.T) {
+	dir := t.TempDir()
+	path, output := filepath.Join(dir, "scene.toml"), filepath.Join(dir, "frame.svg")
+	frame := func(theme, override string) []byte {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(`theme = "`+theme+`"
+mode = "light"
+`+sceneText), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := execute(t, "frame", "--theme", override, "-o", output, path); err != nil {
+			t.Fatal(err)
+		}
+		svg, err := os.ReadFile(output)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return svg
+	}
+	beacon, havoc := frame("beacon", ""), frame("havoc-pro", "")
+	if bytes.Equal(beacon, havoc) || !bytes.Equal(frame("beacon", "havoc-pro"), havoc) || !bytes.Equal(frame("havoc-pro", "beacon"), beacon) {
+		t.Fatal("theme override must match the corresponding light-mode scene")
+	}
+}

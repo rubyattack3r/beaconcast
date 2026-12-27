@@ -1,26 +1,26 @@
 # Scene format
 
-A scene is a TOML file. Unknown keys are rejected, so a misspelled key fails
-instead of being ignored. Scenes are treated as untrusted input and bounded
-by the limits below.
+A scene is a TOML file. Unknown keys are errors. See [limits](#limits)
+for the maximum file size, duration, and image dimensions.
 
 ## Top level
 
 | Key | Default | Meaning |
 |---|---|---|
+| `theme` | `beacon` | [Console theme](console.md#themes), `beacon` or `havoc-pro`. Override with `--theme` |
 | `mode` | `dark` | Color mode, `dark` or `light`; `--mode` overrides it |
 | `title` | none | Text in the window's title bar |
 | `height` | `640` | Maximum window height in pixels (300–4096); the console scrolls when output exceeds it |
 
 ## `[timing]`
 
-All values are seconds. An explicit `0` is honored.
+Durations are in seconds and can be zero. `speed` is a multiplier.
 
 | Key | Default | Meaning |
 |---|---|---|
 | `start` | `1.0` | Before the first keystroke |
 | `type_interval` | `0.05` | Between keystrokes |
-| `after_typing` | `0.45` | Between the last keystroke and Enter |
+| `after_typing` | `0.45` | Extra pause before Enter, after the last typing interval |
 | `between` | `1.4` | After a command's last event, before the next command |
 | `hold` | `4.0` | After the final event, before the loop restarts |
 | `speed` | `1.0` | Playback multiplier from 0.1 to 10 for all timings and event times |
@@ -38,15 +38,13 @@ All values are seconds. An explicit `0` is honored.
 | `pid` | `4120` | PID column, Beacon tab, and status bar |
 | `arch` | `x64` | Arch column and status bar |
 | `note` | empty | Note column |
-| `columns` | all of the above and `last` | Session table columns in order |
-| `extra` | none | Values for columns not listed above, such as `{ sleep = "60s" }` |
-
-See [the console](console.md#session-table) for how columns are drawn.
+| `columns` | [theme defaults](console.md#session-table) | Session table columns in order |
+| `extra` | none | Custom column values and optional `havoc-pro` session details |
 
 ## `[[command]]`
 
-Each command has an `input`, the single line the operator types, and any
-number of `[[command.event]]` entries in time order.
+Set `input` to the single line the operator types. List any
+`[[command.event]]` entries in time order.
 
 | Key | Meaning |
 |---|---|

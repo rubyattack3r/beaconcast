@@ -2,12 +2,14 @@ package console
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/rubyattack3r/beaconcast/draw"
 	"github.com/rubyattack3r/beaconcast/scene"
+	"github.com/rubyattack3r/beaconcast/timeline"
 )
 
 func load(t *testing.T) *scene.Scene {
@@ -20,7 +22,17 @@ func load(t *testing.T) *scene.Scene {
 }
 
 func TestStaysInBounds(t *testing.T) {
+	for _, theme := range []string{scene.ThemeBeacon, scene.ThemeHavocPro} {
+		t.Run(theme, func(t *testing.T) {
+			checkBounds(t, theme)
+		})
+	}
+}
+
+func checkBounds(t *testing.T, theme string) {
+	t.Helper()
 	sc := load(t)
+	sc.Theme = theme
 	for _, mode := range []string{scene.ModeDark, scene.ModeLight} {
 		sc.Mode = mode
 		doc, err := Build(sc)
@@ -97,18 +109,22 @@ func TestScrollKeepsNewestContentInView(t *testing.T) {
 
 func TestHeightCapsDocuments(t *testing.T) {
 	sc := load(t)
-	for _, height := range []float64{0, 480} {
-		sc.Height = height
-		doc, err := Build(sc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := height
-		if want == 0 {
-			want = DefaultHeight
-		}
-		if doc.Height > want {
-			t.Errorf("height %v exceeds %v", doc.Height, want)
+	sc.Title = "Demo"
+	for _, theme := range []string{scene.ThemeBeacon, scene.ThemeHavocPro} {
+		sc.Theme = theme
+		for _, height := range []float64{0, scene.MinHeight, 480} {
+			sc.Height = height
+			doc, err := Build(sc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			limit := height
+			if limit == 0 {
+				limit = DefaultHeight
+			}
+			if doc.Height > limit {
+				t.Errorf("%s height %v exceeds %v", theme, doc.Height, limit)
+			}
 		}
 	}
 }
@@ -148,33 +164,180 @@ input = "sleep 60 10"
 	}
 }
 
-// TestPaletteContrast guards against text drawn in its own background color,
-// such as console text inheriting a light-mode input color.
 func TestPaletteContrast(t *testing.T) {
-	luminance := func(c draw.Color) float64 {
-		var r, g, b int
-		if _, err := fmt.Sscanf(string(c), "#%02x%02x%02x", &r, &g, &b); err != nil {
-			t.Fatalf("invalid color %q: %v", c, err)
+	linear := func(channel uint8) float64 {
+		v := float64(channel) / 255
+		if v <= 0.04045 {
+			return v / 12.92
 		}
-		return 0.2126*float64(r) + 0.7152*float64(g) + 0.0722*float64(b)
+		return math.Pow((v+0.055)/1.055, 2.4)
 	}
-	for name, c := range map[string]csPalette{"dark": csDark, "light": csLight} {
-		pairs := []struct {
+	luminance := func(c draw.Color) float64 {
+		var r, g, b uint8
+		if _, err := fmt.Sscanf(string(c), "#%02x%02x%02x", &r, &g, &b); err != nil {
+			t.Fatal(err)
+		}
+		return .2126*linear(r) + .7152*linear(g) + .0722*linear(b)
+	}
+
+	for name, c := range map[string]palette{"dark": csDark, "light": csLight, "havoc-dark": havocDark, "havoc-light": havocLight} {
+		check := func(what string, fg, bg draw.Color, minimum float64) {
+			t.Helper()
+			a, b := luminance(fg), luminance(bg)
+			if ratio := (max(a, b) + 0.05) / (min(a, b) + 0.05); ratio < minimum {
+				t.Errorf("%s %s: contrast %.2f:1 below %.1f:1", name, what, ratio, minimum)
+			}
+		}
+		for _, pair := range []struct {
 			what   string
 			fg, bg draw.Color
 		}{
-			{"console text", c.text, c.console}, {"echo", c.echo, c.console},
+			{"text", c.text, c.console}, {"echo", c.echo, c.console},
 			{"info", c.info, c.console}, {"success", c.good, c.console}, {"error", c.bad, c.console},
-			{"prompt", c.prompt, c.input}, {"typed input", c.inputText, c.input}, {"cursor", c.cursor, c.input},
-			{"status text", c.statusText, c.statusBG}, {"status computer", c.statusAccent, c.statusBG},
+			{"prompt", c.prompt, c.input}, {"typed input", c.inputText, c.input},
+			{"status", c.statusText, c.statusBG}, {"computer", c.statusAccent, c.statusBG},
 			{"selected tab", c.tabText, c.tabActive}, {"other tab", c.tabIdleText, c.tabIdle},
-			{"table heading", c.tableHeadText, c.tableHead}, {"session row", c.rowText, c.row},
-			{"title", c.title, c.window},
+			{"heading", c.tableHeadText, c.tableHead}, {"session", c.rowText, c.row}, {"title", c.title, c.window},
+		} {
+			check(pair.what, pair.fg, pair.bg, 4.5)
 		}
-		for _, p := range pairs {
-			if d := luminance(p.fg) - luminance(p.bg); d > -60 && d < 60 {
-				t.Errorf("%s: %s %s on %s has too little contrast", name, p.what, p.fg, p.bg)
+		check("cursor", c.cursor, c.input, 3)
+		if c.timestamp != "" {
+			check("timestamp", c.timestamp, c.console, 4.5)
+			check("toolbar", c.tabIdleText, c.tableBG, 4.5)
+			check("counts", c.rowText, c.tableBG, 4.5)
+		}
+		if name == "havoc-light" {
+			check("actions", c.tableHeadText, c.tableBG, 4.5)
+			check("selection marker", c.icon, c.row, 3)
+			check("view underline", c.icon, c.tabActive, 3)
+			check("session tab boundary", c.console, c.tabsBG, 3)
+			if c.row == c.tableHead || c.row == c.tableBG {
+				t.Error("selected row must have a distinct fill")
 			}
+		}
+	}
+}
+
+func TestLongWindowLabels(t *testing.T) {
+	for _, theme := range []string{scene.ThemeBeacon, scene.ThemeHavocPro} {
+		fields := []string{"title", "user", "computer"}
+		if theme == scene.ThemeHavocPro {
+			fields = append(fields, "process")
+		} else {
+			fields = append(fields, "note", "internal")
+		}
+		for _, field := range fields {
+			t.Run(theme+"/"+field, func(t *testing.T) {
+				sc := load(t)
+				sc.Theme = theme
+				sc.Session.Columns = []string{"pid"}
+				dest := map[string]*string{"title": &sc.Title, "process": &sc.Session.Process, "computer": &sc.Session.Computer, "note": &sc.Session.Note,
+					"user": &sc.Session.User, "internal": &sc.Session.Internal}[field]
+				*dest = strings.Repeat("x", 150)
+				doc, err := Build(sc)
+				if err != nil || doc.Width < textWidth(*dest, csSmall) {
+					t.Fatalf("long %s does not fit: %v", field, err)
+				}
+				*dest = strings.Repeat("x", 600)
+				if _, err := Build(sc); err == nil {
+					t.Fatalf("accepted %s wider than MaxSize", field)
+				}
+			})
+		}
+	}
+}
+
+func TestHavocElapsedSeconds(t *testing.T) {
+	sc := load(t)
+	sc.Theme = scene.ThemeHavocPro
+	sc.Commands = []scene.Command{{Input: "x"}}
+	for _, tc := range []struct {
+		delay float64
+		want  string
+	}{{0.1, "00:00:01 "}, {0.099, "00:00:00 "}} {
+		sc.Timing = scene.Timing{Start: 0.2, TypeInterval: 0.7, AfterTyping: tc.delay, Speed: 1}
+		got := paletteFor(sc).consoleLines(sc, timeline.Build(sc))[0].runs[0].Text
+		if got != tc.want {
+			t.Errorf("delay %g: got %q, want %q", tc.delay, got, tc.want)
+		}
+	}
+}
+
+func TestHavocFooter(t *testing.T) {
+	sc := load(t)
+	sc.Theme = scene.ThemeHavocPro
+	first := timeline.Build(sc).Commands[0]
+	for _, tc := range []struct{ domain, host string }{{"", "WKS01"}, {"example.test", "WKS01 (example.test)"}} {
+		sc.Session.Extra = map[string]string{"domain": tc.domain}
+		doc, err := Build(sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for at, idle := range map[float64]bool{0: true, first.TypeStart: false, first.Enter: true} {
+			var text strings.Builder
+			for _, shape := range doc.At(at) {
+				if label, ok := shape.(draw.Text); ok {
+					for _, r := range label.Runs {
+						text.WriteString(r.Text)
+					}
+				}
+			}
+			got := text.String()
+			if !strings.Contains(got, "["+tc.host+"] - rundll32.exe : 4120 (x64) | alice") || strings.Contains(got, "last:") {
+				t.Errorf("unexpected footer for %q at %v", tc.host, at)
+			}
+			if strings.Contains(got, "Enter Command...") != idle {
+				t.Errorf("at %v: want idle=%v", at, idle)
+			}
+		}
+	}
+}
+
+func TestHavocSessionTable(t *testing.T) {
+	for _, tc := range []struct{ columns, want string }{
+		{"", "Listener User Host Domain Process Pid Arch System Last"},
+		{`columns = ["last","computer","system"]`, "Last Host System"},
+		{`columns = ["external","internal","listener","user","computer","note","process","pid","arch","last"]`, "External Internal Listener User Host Note Process Pid Arch Last"},
+	} {
+		sc, err := scene.Parse("[session]\n" + tc.columns + `
+extra = {system="Demo OS", domain="lab", session_id="demo"}
+[[command]]
+input = "demo"
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sc.Theme = scene.ThemeHavocPro
+		doc, err := Build(sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var headings []string
+		var lastX float64
+		for _, shape := range doc.Static {
+			txt, ok := shape.(draw.Text)
+			if !ok || txt.Anchor != draw.AnchorMiddle {
+				continue
+			}
+			if txt.Runs[0].Color == havocDark.tableHeadText {
+				headings = append(headings, txt.Runs[0].Text)
+				if txt.Runs[0].Text == "Last" {
+					lastX = txt.X
+				}
+			}
+		}
+		if got := strings.Join(headings, " "); got != tc.want {
+			t.Errorf("headings = %q, want %q", got, tc.want)
+		}
+		aligned := false
+		for _, e := range doc.Timed {
+			if txt, ok := e.Shape.(draw.Text); ok && txt.Anchor == draw.AnchorMiddle && txt.X == lastX && txt.Runs[0].Text == "42ms" {
+				aligned = true
+			}
+		}
+		if !aligned {
+			t.Error("missing centered last counter")
 		}
 	}
 }
